@@ -32,6 +32,8 @@ if ('serviceWorker' in navigator)
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{scrollbar-gutter:stable}
+html.lock{overflow:hidden}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -49,16 +51,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .band-in{max-width:1240px;margin:0 auto;padding:calc(32px + var(--st)) calc(24px + var(--sr)) 28px calc(24px + var(--sl));display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}
 .band h1{font:800 clamp(40px,7vw,60px)/1.02 var(--serif);margin:0;letter-spacing:-.02em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;border:0;font-weight:600}
-.btn-primary{background:var(--ribbon);color:var(--ribbon-ink)}
-.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary{background:#d2b48c;color:#2a1f12}
+.btn-primary:hover{background:#dcc19d}
 .band-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn-icon{width:44px;padding:0}
+.btn-icon svg{width:22px;height:22px}
 .btn-quiet{background:rgb(255 255 255/.12);color:var(--cloth-ink);border:1px solid rgb(255 255 255/.28)}
 .btn-quiet:hover,.btn-quiet[aria-expanded=true]{background:rgb(255 255 255/.22)}
 .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.spines{position:absolute;right:calc(max(24px, 50vw - 596px) + 420px);bottom:0;display:flex;align-items:flex-end;gap:3px;opacity:.6;pointer-events:none}
-.spines i{display:flex;flex-direction:column;align-items:center;gap:6px;width:var(--w);height:var(--h);padding:8px 0 6px;background:var(--c);color:#fff;font-style:normal;border-radius:3px 3px 0 0;border-block:3px double rgb(255 255 255/.45);border-bottom:0;box-shadow:inset -3px 0 0 rgb(0 0 0/.18),inset 2px 0 0 rgb(255 255 255/.12);overflow:hidden}
-.spines b{flex:0 1 auto;min-height:0;overflow:hidden;text-overflow:ellipsis;writing-mode:vertical-rl;font:600 11px/1 var(--serif);white-space:nowrap;letter-spacing:.02em}
-.spines small{flex:none;margin-top:auto;writing-mode:vertical-rl;font:600 8px/1 var(--ui);white-space:nowrap;text-transform:uppercase;letter-spacing:.1em;opacity:.85}
+.brand{position:relative;isolation:isolate}
+.brand h1{position:relative;z-index:1;text-shadow:0 2px 14px rgb(0 0 0/.35)}
+/* blank book spines that live inside the title box, sized in em so they scale with it */
+.spines{position:absolute;z-index:0;left:50%;bottom:.16em;transform:translateX(-50%);font-size:clamp(40px,7vw,60px);display:flex;align-items:flex-end;gap:.05em;opacity:.5;pointer-events:none}
+.spines i{display:block;width:var(--w);height:var(--h);background:linear-gradient(to bottom,transparent 14%,rgb(255 255 255/.4) 14% 16%,transparent 16% 82%,rgb(255 255 255/.4) 82% 84%,transparent 84%),var(--c);border-radius:.05em .05em 0 0;box-shadow:inset -.05em 0 0 rgb(0 0 0/.2),inset .03em 0 0 rgb(255 255 255/.14)}
 @media (min-width:1001px){.band-in{min-height:156px}}
 .home{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:8px calc(24px + var(--sr)) calc(64px + var(--sb)) calc(24px + var(--sl))}
 .sec{padding-top:36px}
@@ -117,8 +122,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sec-link svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .sec-link:hover svg{transform:translateX(3px)}
 .see-all-link{border:0;background:none;color:var(--cloth);font:600 15px var(--ui);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
-:root[data-theme=dark] .see-all-link{color:var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .see-all-link{color:var(--ink)}}
+:root[data-theme=dark] .see-all-link,:root[data-menu-dark=true] .see-all-link{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-menu-dark=false]) .see-all-link{color:var(--ink)}}
 .strip-wrap{position:relative}
 #lib-strip{list-style:none;margin:0;padding:4px 2px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 5 * 24px) / 6);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
 #lib-strip>li{scroll-snap-align:start}
@@ -158,7 +163,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fineprint a{color:inherit}
 .touch{display:none}
 @media (hover:none) and (pointer:coarse){.touch{display:inline}.mouse{display:none}}
-@media (max-width:1000px){.spines{display:none}}
 @media (max-width:480px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.deck-open{grid-template-columns:72px minmax(0,1fr);gap:12px}}
 /* book menu */
 #book-menu{position:fixed;z-index:40;min-width:230px;max-width:min(300px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 18px 40px -18px rgb(0 0 0/.5)}
@@ -174,14 +178,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <main id="library" class="empty">
   <header class="band">
-    <div class="spines" aria-hidden="true">
-      <i style="--w:26px;--h:104px;--c:#c9a227"><b>Emma</b><small>Austen</small></i><i style="--w:36px;--h:142px;--c:#d8343f"><b>Moby-Dick</b><small>Melville</small></i><i style="--w:24px;--h:120px;--c:#3f6e4f"><b>Walden</b><small>Thoreau</small></i><i style="--w:32px;--h:112px;--c:#5a4a7a"><b>Dracula</b><small>Stoker</small></i><i style="--w:40px;--h:136px;--c:#2b6276"><b>Middlemarch</b><small>Eliot</small></i><i style="--w:26px;--h:108px;--c:#8a5a3c"><b>Ulysses</b><small>Joyce</small></i><i style="--w:34px;--h:132px;--c:#6b7f86"><b>Persuasion</b><small>Austen</small></i>
-    </div>
+
     <div class="band-in">
-      <h1>eBookshelf</h1>
+      <div class="brand">
+        <div class="spines" aria-hidden="true"><i style="--w:.42em;--h:1.08em;--c:#c9a227"></i><i style="--w:.6em;--h:1.38em;--c:#d8343f"></i><i style="--w:.38em;--h:1.22em;--c:#3f6e4f"></i><i style="--w:.52em;--h:1.16em;--c:#5a4a7a"></i><i style="--w:.66em;--h:1.32em;--c:#2b6276"></i><i style="--w:.42em;--h:1.12em;--c:#8a5a3c"></i><i style="--w:.55em;--h:1.27em;--c:#6b7f86"></i></div>
+        <h1>eBookshelf</h1>
+      </div>
       <div class="band-actions">
-        <button class="btn btn-quiet" id="home-settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5h1L15 19M5.2 14h7.6"/><path d="M15.5 19l3-7.5h.6l3 7.5M16.5 16.6h4.6" stroke-width="1.5"/></svg>Reader settings</button>
-        <button class="btn btn-primary" data-pick>Add books</button>
+        <button class="btn btn-primary" data-pick>Add Books</button>
+        <button class="btn btn-quiet btn-icon" id="home-settings" aria-label="Reader settings" title="Reader settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
   </header>
@@ -237,7 +242,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <header class="lv-band"><div class="lv-band-in">
     <button class="lv-back" id="lv-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>eBookshelf</button>
     <h1>Library</h1>
-    <button class="btn btn-primary" data-pick>Add books</button>
+    <button class="btn btn-primary" data-pick>Add Books</button>
   </div></header>
   <div class="lv-body">
     <p id="count"></p>
@@ -360,7 +365,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- ================= READER SETTINGS (home: for all books; in a book: for that book) ================= -->
 <style>
-#settings{position:fixed;top:calc(57px + var(--st));right:calc(8px + var(--sr));width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 76px - var(--st));overflow:auto;background:var(--rpanel);color:var(--rink);border:1px solid var(--rline);border-radius:12px;z-index:45;padding:16px 18px 18px;box-shadow:0 18px 40px -20px rgb(0 0 0/.55)}
+#settings{overscroll-behavior:contain;position:fixed;top:calc(57px + var(--st));right:calc(8px + var(--sr));width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 76px - var(--st));overflow:auto;background:var(--rpanel);color:var(--rink);border:1px solid var(--rline);border-radius:12px;z-index:45;padding:16px 18px 18px;box-shadow:0 18px 40px -20px rgb(0 0 0/.55)}
 #settings h3{margin:0;font:600 19px var(--serif)}
 .s-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .s-head .ib{width:36px;height:36px}
@@ -378,7 +383,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:color-mix(in srgb,var(--rink) 6%,transparent);padding:3px;border-radius:7px}
 .seg button{border:0;background:none;min-height:38px;border-radius:5px;font-size:14px;color:var(--rink);padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--rbg);box-shadow:0 1px 3px rgb(0 0 0/.15);font-weight:600}
-#theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tgroup{display:grid;gap:6px;justify-items:center;padding:8px 2px;border-radius:8px;background:color-mix(in srgb,var(--rink) 4%,transparent)}
 .tgroup>span{font-size:12px;font-weight:600;color:var(--rmuted)}
 .tgroup button{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:2px;color:var(--rink);border-radius:8px}
@@ -405,7 +410,11 @@ button{font:inherit;color:inherit;cursor:pointer}
     <p id="s-book-note"></p>
     <div id="s-book-actions" hidden><button id="s-make-global">Use for all books</button><button id="s-use-global">Revert to Global</button></div>
   </div>
-  <div class="row"><span>Theme</span><div id="theme-grid"></div></div>
+  <div class="row global-only"><span>Menu Theme</span>
+    <div class="seg" style="margin-bottom:8px"><button data-set="menuTheme" data-val="auto">Match device</button></div>
+    <div id="menu-theme-grid" class="theme-grid"></div>
+  </div>
+  <div class="row"><span><span class="global-only">In Book Theme</span><span class="book-only">Theme</span></span><div id="theme-grid" class="theme-grid"></div></div>
   <div class="flow-only">
     <h4 class="s-group global-only">Books (EPUB, Kindle, FB2)</h4>
     <div class="row"><span>Typeface</span>
@@ -437,8 +446,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- ================= HARDCOVER (per book) ================= -->
 <style>
-#hc-dialog{position:fixed;inset:0;z-index:55;background:rgb(10 20 25/.45);display:grid;place-items:center;padding:16px}
-.hc-box{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:18px 20px 20px;box-shadow:0 24px 60px -24px rgb(0 0 0/.6)}
+#hc-dialog{overscroll-behavior:contain;position:fixed;inset:0;z-index:55;background:rgb(10 20 25/.45);display:grid;place-items:center;padding:16px}
+.hc-box{overscroll-behavior:contain;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:18px 20px 20px;box-shadow:0 24px 60px -24px rgb(0 0 0/.6)}
 .hc-box h3{margin:0;font:600 20px var(--serif)}
 #hc-d-book{margin:2px 0 0;color:var(--muted);font-size:14px}
 .hc-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
@@ -7529,7 +7538,8 @@ var defaults = {
   justify: true,
   zoom: "fit-page",
   dimPages: true,
-  spread: "single"
+  spread: "single",
+  menuTheme: "auto"
 };
 var settings = { ...defaults };
 try {
@@ -7695,7 +7705,7 @@ async function renderLibrary() {
   $2("#count").textContent = `${books.length} ${books.length === 1 ? "book" : "books"} in your library`;
   const filterName = { reading: "in progress", unread: "not started", read: "finished" }[libPrefs.filter];
   $2("#lib-none").hidden = shown.length > 0;
-  $2("#lib-none").textContent = empty ? "Your library is empty. Use Add books to bring some in." : q2 ? `No ${filterName ? filterName + " " : ""}books match \u201C${libQuery.trim()}\u201D.` : `No ${filterName || ""} books yet.`;
+  $2("#lib-none").textContent = empty ? "Your library is empty. Use Add Books to bring some in." : q2 ? `No ${filterName ? filterName + " " : ""}books match \u201C${libQuery.trim()}\u201D.` : `No ${filterName || ""} books yet.`;
   const STRIP_MAX = 18;
   const strip = [...books].sort(SORTS[libPrefs.sort] || SORTS["recent-read"]);
   $2("#lib-strip").innerHTML = strip.slice(0, STRIP_MAX).map(libCard).join("") + (books.length > STRIP_MAX ? `<li><button class="see-tile" data-libview>
@@ -8336,6 +8346,7 @@ function syncButtons() {
   $2("#btn-search").setAttribute("aria-pressed", !d3.hidden && d3.dataset.tab === "search");
   $2("#btn-settings").setAttribute("aria-pressed", !$2("#settings").hidden && panelMode === "book");
   $2("#home-settings").setAttribute("aria-expanded", !$2("#settings").hidden && panelMode === "global");
+  document.documentElement.classList.toggle("lock", !$2("#settings").hidden || !$2("#hc-dialog").hidden);
   $2("#scrim").hidden = d3.hidden && $2("#settings").hidden;
 }
 $2("#btn-toc").addEventListener("click", () => openPanel("toc"));
@@ -8368,8 +8379,11 @@ var themeOf = (s3) => THEMES[s3.theme] || THEMES.paper;
   const st2 = document.createElement("style");
   st2.textContent = Object.entries(THEMES).map(([id, t3]) => `.rt[data-theme=${id}]{--rbg:${t3.bg};--rink:${t3.ink};--rmuted:${t3.muted};--rline:${t3.line};--rpanel:${t3.panel};--rfix:${t3.fixed};color-scheme:${t3.dark ? "dark" : "light"}}`).join("\n");
   document.head.append(st2);
+  st2.textContent += "\n" + Object.entries(THEMES).map(([id, t3]) => `:root[data-menu=${id}]{--bg:${t3.bg};--card:${t3.panel};--ink:${t3.ink};--muted:${t3.muted};--line:${t3.line};--cloth:${t3.dark ? "#163a47" : "#1d4e5f"};color-scheme:${t3.dark ? "dark" : "light"}}`).join("\n");
   const groups = [...new Set(Object.values(THEMES).map((t3) => t3.group))];
-  $2("#theme-grid").innerHTML = groups.map((g3) => `<div class="tgroup" role="group" aria-label="${g3} themes"><span>${g3}</span>${Object.entries(THEMES).filter(([, t3]) => t3.group === g3).map(([id, t3]) => `<button data-set="theme" data-val="${id}" aria-label="${g3} theme: ${t3.name}"><i style="background:${t3.bg};color:${t3.ink}">Aa</i><small>${t3.name}</small></button>`).join("")}</div>`).join("");
+  const grid = (key) => groups.map((g3) => `<div class="tgroup" role="group" aria-label="${g3} themes"><span>${g3}</span>${Object.entries(THEMES).filter(([, t3]) => t3.group === g3).map(([id, t3]) => `<button data-set="${key}" data-val="${id}" aria-label="${g3} theme: ${t3.name}"><i style="background:${t3.bg};color:${t3.ink}">Aa</i><small>${t3.name}</small></button>`).join("")}</div>`).join("");
+  $2("#theme-grid").innerHTML = grid("theme");
+  $2("#menu-theme-grid").innerHTML = grid("menuTheme");
 }
 var FONTS = {
   original: null,
@@ -8419,11 +8433,12 @@ function openSettings(mode, anchor) {
   $2("#drawer").hidden = true;
   p3.dataset.mode = mode === "global" ? "global" : isFixed ? "fixed" : "flow";
   $2("#s-title").textContent = mode === "global" ? "Reader settings" : "Settings for this book";
-  p3.style.top = p3.style.right = "";
+  p3.style.top = p3.style.right = p3.style.maxHeight = "";
   p3.hidden = false;
   if (anchor) {
     const r3 = anchor.getBoundingClientRect();
     p3.style.top = r3.bottom + 8 + "px";
+    p3.style.maxHeight = Math.max(200, innerHeight - r3.bottom - 20) + "px";
     p3.style.right = Math.max(8, Math.min(innerWidth - r3.right, innerWidth - p3.offsetWidth - 8)) + "px";
   }
   applySettings();
@@ -8436,9 +8451,19 @@ function applySettings() {
   r3.dataset.theme = THEMES[s3.theme] ? s3.theme : "paper";
   r3.dataset.dim = !!(t3.dark && s3.dimPages);
   r3.dataset.flow = s3.flow;
+  const mt2 = THEMES[settings.menuTheme] ? settings.menuTheme : null;
+  const root = document.documentElement;
+  if (mt2) {
+    root.dataset.menu = mt2;
+    root.dataset.menuDark = !!THEMES[mt2].dark;
+  } else {
+    delete root.dataset.menu;
+    delete root.dataset.menuDark;
+  }
   const pv = panelValues();
   const panel = $2("#settings");
-  panel.dataset.theme = THEMES[pv.theme] ? pv.theme : "paper";
+  const deviceDark = matchMedia("(prefers-color-scheme: dark)").matches || root.dataset.theme === "dark";
+  panel.dataset.theme = panelMode === "global" ? mt2 || (deviceDark && root.dataset.theme !== "light" ? "night" : "paper") : THEMES[pv.theme] ? pv.theme : "paper";
   for (const el of panel.querySelectorAll("[data-set]")) {
     const key = el.dataset.set;
     if (el.type === "checkbox") el.checked = !!pv[key];
@@ -8921,6 +8946,7 @@ async function openHardcoverDialog(id) {
   const d3 = $2("#hc-dialog");
   $2("#hc-d-book").textContent = rec.title;
   d3.hidden = false;
+  syncButtons();
   renderHardcoverDialog();
   if (hcAvailable() && hcConnected() && !rec.hc?.bookId) {
     $2("#hc-q").value = [rec.title, rec.author?.split(",")[0]].filter(Boolean).join(" ");
@@ -8999,6 +9025,7 @@ $2("#hc-d-unlink").addEventListener("click", async () => {
 $2("#hc-d-close").addEventListener("click", () => {
   $2("#hc-dialog").hidden = true;
   hcDialogRec = null;
+  syncButtons();
 });
 $2("#hc-dialog").addEventListener("click", (e3) => {
   if (e3.target.id === "hc-dialog") $2("#hc-d-close").click();

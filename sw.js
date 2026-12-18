@@ -1,6 +1,6 @@
 // eBookshelf offline support. The app files are saved on install; pdf.js character
 // maps (only needed for some Asian-language PDFs) are saved the first time they're used.
-const VERSION = '7b1eb5b4c7'
+const VERSION = '51233f456c'
 const CACHE = `shelf-${VERSION}`
 const CORE = [
     "./",
