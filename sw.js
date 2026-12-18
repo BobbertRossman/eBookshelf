@@ -58,10 +58,11 @@ self.addEventListener('fetch', event => {
     if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
     event.respondWith((async () => {
         const cache = await caches.open(CACHE)
-        // the page itself: try the network first so updates arrive, fall back offline
+        // the page itself: always ask GitHub for the latest (skipping the browser's
+        // 10-minute HTTP cache), and fall back to the saved copy when offline
         if (req.mode === 'navigate') {
             try {
-                const res = await fetch(req)
+                const res = await fetch(req, { cache: 'no-cache' })
                 if (res.ok) cache.put('./index.html', res.clone())
                 return res
             } catch {
