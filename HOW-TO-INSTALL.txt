@@ -101,7 +101,7 @@ You need: Tailscale installed on the computer that runs Calibre-Web Automated
      https://yourserver.your-tailnet.ts.net
 
 4. Open eBookshelf from there
-     https://yourserver.your-tailnet.ts.net/ebookshelf/index.html
+     https://yourserver.your-tailnet.ts.net/ebookshelf/
    On your iPhone (with Tailscale connected): open it in Safari, then
    Share > Add to Home Screen. It still works offline once opened.
 
@@ -117,6 +117,6 @@ Good to know
   - Hardcover sync works here too, after you add these two addresses as
     redirect URIs in your Hardcover app settings:
       https://yourserver.your-tailnet.ts.net/ebookshelf/
-      https://yourserver.your-tailnet.ts.net/ebookshelf/index.html
+      https://yourserver.your-tailnet.ts.net/ebookshelf/
   - To update this copy, replace the files in /srv/ebookshelf.
   - Your Calibre-Web password is stored only on the device you enter it on.

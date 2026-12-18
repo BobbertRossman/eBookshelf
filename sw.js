@@ -1,6 +1,6 @@
 // eBookshelf offline support. The app files are saved on install; pdf.js character
 // maps (only needed for some Asian-language PDFs) are saved the first time they're used.
-const VERSION = '9b3303743e'
+const VERSION = 'd64cd1e073'
 const CACHE = `shelf-${VERSION}`
 const CORE = [
     "./",
@@ -18,7 +18,6 @@ const CORE = [
     "icon-192.png",
     "icon-512.png",
     "icon-maskable-512.png",
-    "index.html",
     "manifest.webmanifest",
     "pdfjs/build/pdf.min.js",
     "pdfjs/build/pdf.min.mjs",
@@ -42,8 +41,23 @@ const CORE = [
     "pdfjs/web/pdf_viewer.css"
 ]
 
+// Some servers (Tailscale's file sharing among them) answer index.html with a
+// redirect to the folder. A redirected response can't be handed back for a page
+// load, so keep a clean copy instead.
+const clean = async res => res.redirected
+    ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers })
+    : res
+
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()))
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE)
+        await Promise.all(CORE.map(async url => {
+            const res = await fetch(url, { cache: 'no-cache' })
+            if (!res.ok) throw new Error(`Couldn't save ${url} for offline use`)
+            await cache.put(url, await clean(res))
+        }))
+        await self.skipWaiting()
+    })())
 })
 
 self.addEventListener('activate', event => {
@@ -66,10 +80,10 @@ self.addEventListener('fetch', event => {
         if (req.mode === 'navigate') {
             try {
                 const res = await fetch(req, { cache: 'no-cache' })
-                if (res.ok) cache.put('./index.html', res.clone())
+                if (res.ok && res.type !== 'opaqueredirect') cache.put('./', await clean(res.clone()))
                 return res
             } catch {
-                return (await cache.match('./index.html')) || Response.error()
+                return (await cache.match('./')) || Response.error()
             }
         }
         const hit = await cache.match(req, { ignoreSearch: true })
