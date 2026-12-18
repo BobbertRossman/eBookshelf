@@ -33,6 +33,7 @@ if ('serviceWorker' in navigator)
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 html{scrollbar-gutter:stable}
+html,body{overscroll-behavior:none}
 html.lock{overflow:hidden}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
@@ -288,6 +289,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chapnav svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chapnav:hover{border-color:var(--ribbon)}
 #chap-prev{top:18px}#chap-next{bottom:22px}
+.chapnav.pull{border-color:var(--ribbon);box-shadow:0 0 0 3px color-mix(in srgb,var(--ribbon) 30%,transparent),0 8px 24px -14px rgb(0 0 0/.5);transform:translateX(-50%) scale(1.06)}
+.chapnav{transition:transform .12s,box-shadow .12s}
 @media (hover:none){.zone{opacity:0!important}}
 .foot{padding:8px calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl));border-top:1px solid var(--rline);display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:13px;color:var(--rmuted)}
 .foot .ib{width:40px;height:40px}
@@ -3837,9 +3840,9 @@ var init_mobi = __esm({
             output.push(x3);
         else if (byte <= 127) output.push(byte);
         else if (byte <= 191) {
-          const bytes = byte << 8 | array[i3++ + 1];
-          const distance = (bytes & 16383) >>> 3;
-          const length = (bytes & 7) + 3;
+          const bytes2 = byte << 8 | array[i3++ + 1];
+          const distance = (bytes2 & 16383) >>> 3;
+          const length = (bytes2 & 7) + 3;
           for (let j2 = 0; j2 < length; j2++)
             output.push(output[output.length - distance]);
         } else output.push(32, byte ^ 128);
@@ -4032,9 +4035,9 @@ var init_mobi = __esm({
       const { flags, dataStart, keyLength, keyStart } = getStruct(FONT_HEADER, buf);
       const array = new Uint8Array(buf.slice(dataStart));
       if (flags & 2) {
-        const bytes = keyLength === 16 ? 1024 : 1040;
+        const bytes2 = keyLength === 16 ? 1024 : 1040;
         const key = new Uint8Array(buf.slice(keyStart, keyStart + keyLength));
-        const length = Math.min(bytes, array.length);
+        const length = Math.min(bytes2, array.length);
         for (var i3 = 0; i3 < length; i3++) array[i3] = array[i3] ^ key[i3 % key.length];
       }
       if (flags & 1) try {
@@ -5639,6 +5642,9 @@ var init_paginator = __esm({
             grid-column: 1 / -1;
             grid-row: 1 / -1;
             overflow: auto;
+            /* eBookshelf: keep swipes in the book at a chapter's ends (iOS otherwise
+               hands the next swipe to the page behind, which feels frozen) */
+            overscroll-behavior: contain;
         }
         #header {
             grid-column: 3 / 4;
@@ -5900,10 +5906,10 @@ var init_paginator = __esm({
         });
       }
       #onTouchStart(e3) {
-        const touch = e3.changedTouches[0];
+        const touch2 = e3.changedTouches[0];
         this.#touchState = {
-          x: touch?.screenX,
-          y: touch?.screenY,
+          x: touch2?.screenX,
+          y: touch2?.screenY,
           t: e3.timeStamp,
           vx: 0,
           xy: 0
@@ -5919,8 +5925,8 @@ var init_paginator = __esm({
           return;
         }
         e3.preventDefault();
-        const touch = e3.changedTouches[0];
-        const x3 = touch.screenX, y3 = touch.screenY;
+        const touch2 = e3.changedTouches[0];
+        const x3 = touch2.screenX, y3 = touch2.screenY;
         const dx = state.x - x3, dy = state.y - y3;
         const dt2 = e3.timeStamp - state.t;
         state.x = x3;
@@ -7496,35 +7502,106 @@ var $2 = (s3) => document.querySelector(s3);
 var esc = (s3) => String(s3 ?? "").replace(/[&<>"']/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c3]);
 var DB_NAME = "shelf-reader";
 var STORE = "books";
+var FILES = "files";
+var COVERS = "covers";
 var dbPromise;
 var db = () => dbPromise ??= new Promise((resolve, reject) => {
   try {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = () => {
+      const d3 = req.result;
+      if (!d3.objectStoreNames.contains(STORE)) d3.createObjectStore(STORE, { keyPath: "id" });
+      if (!d3.objectStoreNames.contains(FILES)) d3.createObjectStore(FILES);
+      if (!d3.objectStoreNames.contains(COVERS)) d3.createObjectStore(COVERS);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   } catch (e3) {
     reject(e3);
   }
 });
-var tx = async (mode, fn) => {
+var tx = async (name, mode, fn) => {
   const d3 = await db();
   return new Promise((resolve, reject) => {
-    const t3 = d3.transaction(STORE, mode);
-    const r3 = fn(t3.objectStore(STORE));
+    const t3 = d3.transaction(name, mode);
+    const r3 = fn(t3.objectStore(name));
     t3.oncomplete = () => resolve(r3?.result);
     t3.onerror = () => reject(t3.error);
     t3.onabort = () => reject(t3.error);
   });
 };
+var slim = (rec) => {
+  const { file, cover, ...meta } = rec;
+  return meta;
+};
 var store = {
-  all: () => tx("readonly", (s3) => s3.getAll()).catch(() => []),
-  get: (id) => tx("readonly", (s3) => s3.get(id)).catch(() => null),
-  put: (rec) => tx("readwrite", (s3) => s3.put(rec)),
-  del: (id) => tx("readwrite", (s3) => s3.delete(id)).catch(() => {
+  all: () => tx(STORE, "readonly", (s3) => s3.getAll()).catch(() => []),
+  get: (id) => tx(STORE, "readonly", (s3) => s3.get(id)).catch(() => null),
+  put: (rec) => tx(STORE, "readwrite", (s3) => s3.put(slim(rec))),
+  del: (id) => tx(STORE, "readwrite", (s3) => s3.delete(id)).catch(() => {
+  })
+};
+var bytes = {
+  async put(name, id, blob) {
+    const data = await blob.arrayBuffer();
+    await tx(name, "readwrite", (s3) => s3.put({ data, type: blob.type || "", name: blob.name || "" }, id));
+  },
+  get: (name, id) => tx(name, "readonly", (s3) => s3.get(id)).catch(() => null),
+  del: (name, id) => tx(name, "readwrite", (s3) => s3.delete(id)).catch(() => {
   })
 };
 var memoryBooks = /* @__PURE__ */ new Map();
+async function saveBookFile(rec, file) {
+  try {
+    await bytes.put(FILES, rec.id, file);
+    rec.hasFile = true;
+  } catch (e3) {
+    console.error(e3);
+    rec.hasFile = false;
+    memoryBooks.set(rec.id, { ...rec, file });
+    toast("This book is too large to keep on this device; your place is saved, but you\u2019ll need to add the file again next time.");
+  }
+}
+async function saveCover(rec, blob) {
+  if (!blob) return;
+  try {
+    await bytes.put(COVERS, rec.id, blob);
+    rec.hasCover = true;
+    coverURLs.delete(rec.id);
+  } catch (e3) {
+    console.error(e3);
+  }
+}
+async function loadBookFile(rec) {
+  const mem = memoryBooks.get(rec.id)?.file;
+  if (mem) return mem;
+  const f3 = await bytes.get(FILES, rec.id);
+  return f3?.data ? new File([f3.data], rec.name, { type: f3.type }) : null;
+}
+async function migrateStorage() {
+  for (const rec of await store.all()) {
+    const raw = await tx(STORE, "readonly", (s3) => s3.get(rec.id)).catch(() => null);
+    if (!raw || !raw.file && !raw.cover) continue;
+    if (raw.file) {
+      try {
+        await bytes.put(FILES, raw.id, raw.file);
+        raw.hasFile = true;
+      } catch (e3) {
+        console.warn("Saved copy unreadable, needs re-adding:", raw.name, e3);
+        raw.hasFile = false;
+      }
+    }
+    if (raw.cover) {
+      try {
+        await bytes.put(COVERS, raw.id, raw.cover);
+        raw.hasCover = true;
+      } catch {
+        raw.hasCover = false;
+      }
+    }
+    await store.put(raw);
+  }
+}
 var SETTINGS_KEY = "shelf-reader-settings";
 var defaults = {
   theme: "paper",
@@ -7594,11 +7671,20 @@ var saveLibPrefs = () => {
 };
 var libQuery = "";
 var coverURLs = /* @__PURE__ */ new Map();
-var coverURL = (rec) => {
-  if (!rec.cover) return null;
-  if (!coverURLs.has(rec.id)) coverURLs.set(rec.id, URL.createObjectURL(rec.cover));
-  return coverURLs.get(rec.id);
-};
+var coverURL = (rec) => coverURLs.get(rec.id) || null;
+async function loadCovers(books) {
+  for (const b3 of books) {
+    if (coverURLs.has(b3.id)) continue;
+    const mem = memoryBooks.get(b3.id)?.cover;
+    if (mem) {
+      coverURLs.set(b3.id, URL.createObjectURL(mem));
+      continue;
+    }
+    if (!b3.hasCover) continue;
+    const c3 = await bytes.get(COVERS, b3.id);
+    if (c3?.data) coverURLs.set(b3.id, URL.createObjectURL(new Blob([c3.data], { type: c3.type })));
+  }
+}
 var hue = (s3) => [...String(s3)].reduce((h3, c3) => (h3 * 31 + c3.charCodeAt(0)) % 360, 7);
 var fmtDate = (t3) => new Date(t3).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" });
 var relTime = (t3) => {
@@ -7654,7 +7740,7 @@ var libCard = (b3) => {
         <div class="meta">
             <strong title="${esc(b3.title)}">${esc(b3.title)}</strong>
             <span>${esc(b3.author || "Unknown author")}</span>
-            <small>${note}${b3.file ? "" : " \xB7 file not kept"}</small>
+            <small>${note}${b3.hasFile === false ? " \xB7 file needs adding again" : ""}</small>
         </div>
         ${menuBtn(b3)}
     </li>`;
@@ -7682,6 +7768,7 @@ var SORTS = {
 };
 async function renderLibrary() {
   const books = await allBooks();
+  await loadCovers(books);
   booksById = new Map(books.map((b3) => [b3.id, b3]));
   const empty = !books.length;
   $2("#library").classList.toggle("empty", empty);
@@ -7833,6 +7920,8 @@ $2("#book-menu").addEventListener("click", async (e3) => {
   if (act === "remove-yes") {
     memoryBooks.delete(id);
     await store.del(id);
+    await bytes.del(FILES, id);
+    await bytes.del(COVERS, id);
     URL.revokeObjectURL(coverURLs.get(id));
     coverURLs.delete(id);
     toast(`Removed \u201C${b3.title}\u201D from your library.`);
@@ -7854,8 +7943,9 @@ document.addEventListener("click", (e3) => {
 });
 async function openRecord(rec) {
   const fresh = await store.get(rec.id) || memoryBooks.get(rec.id) || rec;
-  if (!fresh.file) return toast("This book\u2019s file wasn\u2019t kept in the browser. Open the file again to read it.", true);
-  openBook(new File([fresh.file], fresh.name, { type: fresh.file.type }), fresh);
+  const file = await loadBookFile(fresh);
+  if (!file) return toast(`The saved copy of \u201C${fresh.title}\u201D is missing on this device. Add the file again with Add Books; your place and history are kept.`, true);
+  openBook(file, fresh);
 }
 var openLibView = () => {
   if (location.hash !== "#library") location.hash = "library";
@@ -7934,6 +8024,14 @@ addEventListener("drop", (e3) => {
   addFiles([...e3.dataTransfer.files]);
 });
 var idOf = (f3) => `${f3.name}:${f3.size}:${f3.lastModified}`;
+async function findExisting(file) {
+  const exact = await store.get(idOf(file)) || memoryBooks.get(idOf(file));
+  if (exact) return exact;
+  return (await store.all()).find((r3) => {
+    const parts = r3.id.split(":");
+    return parts.slice(0, -2).join(":") === file.name && +parts.at(-2) === file.size;
+  }) || null;
+}
 async function addFiles(files) {
   if (!files.length) return;
   if (files.length === 1) return openFile(files[0]);
@@ -7941,7 +8039,12 @@ async function addFiles(files) {
   for (const [i3, file] of files.entries()) {
     busy(`Adding books\u2026 ${i3 + 1} of ${files.length}`);
     const id = idOf(file);
-    if (await store.get(id) || memoryBooks.get(id)) {
+    const existing = await findExisting(file);
+    if (existing) {
+      if (existing.hasFile === false || !await bytes.get(FILES, existing.id)) {
+        await saveBookFile(existing, file);
+        await persist(existing);
+      }
       skipped++;
       continue;
     }
@@ -7954,16 +8057,16 @@ async function addFiles(files) {
         name: file.name,
         format: formatOf(file.name),
         added: Date.now(),
-        file,
         title: lang(meta.title) || file.name.replace(/\.[^.]+$/, ""),
         author: contributor(meta.author),
         finishedAt: []
       };
       try {
-        rec.cover = await book.getCover?.();
+        await saveCover(rec, await book.getCover?.());
       } catch {
       }
       book.destroy?.();
+      await saveBookFile(rec, file);
       await persist(rec);
       added++;
     } catch (err) {
@@ -7980,9 +8083,8 @@ async function addFiles(files) {
   toast(parts.join(" "), failed.length > 0 && !added);
 }
 async function openFile(file) {
-  const id = idOf(file);
-  const rec = await store.get(id) || memoryBooks.get(id);
-  openBook(file, rec || { id, name: file.name, format: formatOf(file.name), added: Date.now(), finishedAt: [] }, !rec);
+  const rec = await findExisting(file);
+  openBook(file, rec || { id: idOf(file), name: file.name, format: formatOf(file.name), added: Date.now(), finishedAt: [] }, !rec);
 }
 var view;
 var current;
@@ -7990,6 +8092,7 @@ var currentFile;
 var isFixed = false;
 var saveTimer;
 var tocItems = [];
+var navFrame = 0;
 var chapterIndex = [];
 var curSection = 0;
 var ready = false;
@@ -8019,12 +8122,13 @@ async function openBook(file, rec, isNew = false) {
     rec.author = contributor(meta.author);
     rec.format = formatOf(file.name);
     rec.lastOpened = Date.now();
-    if (isNew) {
-      rec.file = file;
-      try {
-        rec.cover = await book.getCover?.();
-      } catch {
-      }
+    if (isNew || rec.hasFile !== true) {
+      if (isNew || !await bytes.get(FILES, rec.id)) await saveBookFile(rec, file);
+      else rec.hasFile = true;
+    }
+    if (isNew || !rec.hasCover) try {
+      await saveCover(rec, await book.getCover?.());
+    } catch {
     }
     $2("#stage").prepend(view);
     book.transformTarget?.addEventListener("data", ({ detail }) => {
@@ -8036,7 +8140,12 @@ async function openBook(file, rec, isNew = false) {
       curSection = e3.detail.index ?? curSection;
       updateChapterNav();
     });
-    view.renderer.addEventListener("scroll", updateChapterNav);
+    view.renderer.addEventListener("scroll", () => {
+      if (!navFrame) navFrame = requestAnimationFrame(() => {
+        navFrame = 0;
+        updateChapterNav();
+      });
+    });
     chapterIndex = flattenTOC(book.toc || []);
     document.title = rec.title;
     $2("#book-title").textContent = rec.title;
@@ -8057,23 +8166,17 @@ async function openBook(file, rec, isNew = false) {
     console.error(err);
     busy(false);
     closeReader();
-    const msg = /not supported|unsupported/i.test(err?.message) ? `\u201C${file.name}\u201D isn\u2019t a format this reader can open. Try EPUB, MOBI, AZW3, PDF, CBZ or FB2.` : /DRM|KFX/.test(err?.message) ? err.message : `\u201C${file.name}\u201D couldn\u2019t be opened. The file may be damaged or DRM-protected. (${err?.message || err})`;
+    const msg = /not supported|unsupported/i.test(err?.message) ? `\u201C${file.name}\u201D isn\u2019t a format this reader can open. Try EPUB, MOBI, AZW3, PDF, CBZ or FB2.` : /DRM|KFX/.test(err?.message) ? err.message : !isNew && /NotReadable|NotFound|read/i.test(`${err?.name} ${err?.message}`) ? `The saved copy of \u201C${file.name}\u201D couldn\u2019t be read on this device. Add the file again with Add Books; your place and history are kept.` : `\u201C${file.name}\u201D couldn\u2019t be opened. The file may be damaged or DRM-protected. (${err?.message || err})`;
     toast(msg, true);
   }
 }
 async function persist(rec) {
   try {
     await store.put(rec);
-    memoryBooks.delete(rec.id);
   } catch (e3) {
-    memoryBooks.set(rec.id, rec);
-    try {
-      const { file, ...lite } = rec;
-      await store.put(lite);
-      if (!rec.warned) toast("This book is too large to keep on your shelf; your place is saved, but you\u2019ll need to open the file again next time.");
-      rec.warned = true;
-    } catch {
-    }
+    console.error(e3);
+    const m3 = memoryBooks.get(rec.id);
+    memoryBooks.set(rec.id, { ...rec, file: m3?.file, cover: m3?.cover });
   }
 }
 var lang = (x3) => !x3 ? "" : typeof x3 === "string" ? x3 : Object.values(x3)[0];
@@ -8110,6 +8213,58 @@ var showView = (name) => {
 };
 function onLoad({ detail: { doc } }) {
   doc.addEventListener("keydown", onKey);
+  doc.addEventListener("touchstart", onTouchStart, { passive: true });
+  doc.addEventListener("touchmove", onTouchMove, { passive: true });
+  doc.addEventListener("touchend", onTouchEnd, { passive: true });
+}
+var touch = null;
+var PULL = 70;
+var scrollMode = () => view && !isFixed && eff().flow === "scrolled";
+function onTouchStart(e3) {
+  if (!view || e3.touches.length > 1) {
+    touch = null;
+    return;
+  }
+  const t3 = e3.changedTouches[0], r3 = view.renderer;
+  touch = {
+    x: t3.screenX,
+    y: t3.screenY,
+    time: e3.timeStamp,
+    atTop: scrollMode() && r3.start <= 4,
+    atBottom: scrollMode() && r3.end >= r3.viewSize - 4
+  };
+}
+function onTouchMove(e3) {
+  if (!touch) return;
+  const dy = e3.changedTouches[0].screenY - touch.y;
+  $2("#chap-next").classList.toggle("pull", touch.atBottom && dy < -PULL / 2 && !$2("#chap-next").hidden);
+  $2("#chap-prev").classList.toggle("pull", touch.atTop && dy > PULL / 2 && !$2("#chap-prev").hidden);
+}
+function onTouchEnd(e3) {
+  $2("#chap-next").classList.remove("pull");
+  $2("#chap-prev").classList.remove("pull");
+  if (!touch || !view || (globalThis.visualViewport?.scale ?? 1) > 1.01) {
+    touch = null;
+    return;
+  }
+  const t3 = e3.changedTouches[0], st2 = touch;
+  touch = null;
+  const dx = t3.screenX - st2.x, dy = t3.screenY - st2.y;
+  if (Math.abs(dy) < Math.abs(dx) * 1.5) return;
+  if (scrollMode()) {
+    const r3 = view.renderer;
+    if (st2.atBottom && dy < -PULL && r3.end >= r3.viewSize - 4) {
+      const n3 = adjacentSection(1);
+      if (n3 != null) r3.goTo({ index: n3 }).catch(console.error);
+    } else if (st2.atTop && dy > PULL && r3.start <= 4) {
+      const p3 = adjacentSection(-1);
+      if (p3 != null) r3.goTo({ index: p3, anchor: () => 1 }).catch(console.error);
+    }
+    return;
+  }
+  if (isFixed && eff().zoom !== "fit-page") return;
+  if (Math.abs(dy) > 60 && e3.timeStamp - st2.time < 800)
+    setTimeout(() => dy < 0 ? view.next() : view.prev(), 60);
 }
 function onRelocate({ detail }) {
   const { fraction = 0, section, location: location2, tocItem, pageItem } = detail;
@@ -9052,7 +9207,7 @@ try {
 } catch {
 }
 applySettings();
-renderLibrary();
+migrateStorage().catch(console.error).finally(renderLibrary);
 if (location.hash === "#library") showView("libview");
 </script>
 </body>
