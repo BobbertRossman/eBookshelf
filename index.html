@@ -18,6 +18,7 @@
 window.SHELF_CONFIG = {
   pdfjs: new URL('pdfjs/', location.href).href,
   bookFonts: new URL('fonts/fonts.css', location.href).href,
+  hardcover: { clientId: 'b5cd555d-3ffa-48fd-904c-b1cf62956827' },
 }
 if ('serviceWorker' in navigator)
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}))
@@ -41,41 +42,111 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 
-<!-- ================= LIBRARY ================= -->
+<!-- ================= HOME ================= -->
 <style>
 #library{min-height:100%;display:flex;flex-direction:column}
 .band{background:var(--cloth);color:var(--cloth-ink);position:relative;overflow:hidden}
-.band-in{max-width:1240px;margin:0 auto;padding:calc(40px + var(--st)) calc(24px + var(--sr)) 36px calc(24px + var(--sl));display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}
-.band h1{font:800 clamp(40px,7vw,64px)/1.02 var(--serif);margin:0;letter-spacing:-.02em}
-.band p{margin:10px 0 0;max-width:52ch;opacity:.86}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;border:0;font-weight:600}
+.band-in{max-width:1240px;margin:0 auto;padding:calc(32px + var(--st)) calc(24px + var(--sr)) 28px calc(24px + var(--sl));display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1}
+.band h1{font:800 clamp(40px,7vw,60px)/1.02 var(--serif);margin:0;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;border:0;font-weight:600}
 .btn-primary{background:var(--ribbon);color:var(--ribbon-ink)}
 .btn-primary:hover{filter:brightness(1.08)}
-.spines{position:absolute;right:-10px;bottom:0;display:flex;align-items:flex-end;gap:4px;opacity:.16;pointer-events:none}
-.spines i{display:block;width:var(--w);height:var(--h);background:var(--cloth-ink);border-radius:2px 2px 0 0}
-.shelf-wrap{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:28px calc(24px + var(--sr)) calc(64px + var(--sb)) calc(24px + var(--sl))}
-#count{margin:0 0 20px;color:var(--muted);font-size:14px}
-#shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 24px}
-.book{position:relative}
-.cover{display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:3px 6px 6px 3px;overflow:hidden;position:relative;background:hsl(var(--h) 38% 34%);box-shadow:0 1px 2px rgb(0 0 0/.18),0 10px 24px -12px rgb(0 0 0/.45);transition:transform .15s}
-.cover:hover{transform:translateY(-3px)}
+.band-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn-quiet{background:rgb(255 255 255/.12);color:var(--cloth-ink);border:1px solid rgb(255 255 255/.28)}
+.btn-quiet:hover,.btn-quiet[aria-expanded=true]{background:rgb(255 255 255/.22)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spines{position:absolute;right:calc(max(24px, 50vw - 596px) + 420px);bottom:0;display:flex;align-items:flex-end;gap:3px;opacity:.6;pointer-events:none}
+.spines i{display:flex;flex-direction:column;align-items:center;gap:6px;width:var(--w);height:var(--h);padding:8px 0 6px;background:var(--c);color:#fff;font-style:normal;border-radius:3px 3px 0 0;border-block:3px double rgb(255 255 255/.45);border-bottom:0;box-shadow:inset -3px 0 0 rgb(0 0 0/.18),inset 2px 0 0 rgb(255 255 255/.12);overflow:hidden}
+.spines b{flex:0 1 auto;min-height:0;overflow:hidden;text-overflow:ellipsis;writing-mode:vertical-rl;font:600 11px/1 var(--serif);white-space:nowrap;letter-spacing:.02em}
+.spines small{flex:none;margin-top:auto;writing-mode:vertical-rl;font:600 8px/1 var(--ui);white-space:nowrap;text-transform:uppercase;letter-spacing:.1em;opacity:.85}
+@media (min-width:1001px){.band-in{min-height:156px}}
+.home{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:8px calc(24px + var(--sr)) calc(64px + var(--sb)) calc(24px + var(--sl))}
+.sec{padding-top:36px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px}
+.sec h2{font:700 clamp(24px,3.4vw,30px)/1.15 var(--serif);margin:0}
+.sec-note{color:var(--muted);font-size:14px;margin:0}
+.hint{color:var(--muted);font-size:15px;margin:0;padding:18px 20px;border:1px dashed var(--line);border-radius:10px}
+.cover{display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:3px 6px 6px 3px;overflow:hidden;position:relative;background:hsl(var(--h) 38% 34%);box-shadow:0 1px 2px rgb(0 0 0/.18),0 10px 24px -12px rgb(0 0 0/.45)}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cover::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:linear-gradient(90deg,rgb(0 0 0/.25),transparent);z-index:1}
-.gen{position:absolute;inset:0;padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:left;background:linear-gradient(170deg,hsl(var(--h) 40% 40%),hsl(var(--h) 45% 24%))}
-.gen b{font:600 17px/1.2 var(--serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.gen i{font-style:normal;font-size:13px;opacity:.8}
-.fmt{position:absolute;top:8px;right:8px;z-index:2;font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:rgb(0 0 0/.55);color:#fff}
+.gen{position:absolute;inset:0;padding:40px 12px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:left;background:linear-gradient(170deg,hsl(var(--h) 40% 40%),hsl(var(--h) 45% 24%))}
+.gen b{font:600 16px/1.2 var(--serif);overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.gen i{font-style:normal;font-size:12px;opacity:.8}
+.more{position:absolute;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;z-index:3}
+.more svg{width:18px;height:18px;fill:currentColor}
+.more:hover{border-color:var(--muted)}
+/* on deck */
+#deck-list{list-style:none;margin:0;padding:4px 2px 14px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory}
+.deck-card{position:relative;flex:0 0 min(340px,86%);scroll-snap-align:start}
+.deck-open{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;width:100%;height:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 48px 14px 14px}
+.deck-open:hover{border-color:var(--muted)}
+.deck-open .cover{box-shadow:0 1px 2px rgb(0 0 0/.18),0 6px 14px -8px rgb(0 0 0/.45)}
+.deck-open .gen{padding:10px 8px}.deck-open .gen b{font-size:13px}.deck-open .gen i{font-size:11px}
+.deck-text{display:grid;gap:3px}
+.deck-text strong{font:600 17px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.by{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ribbon)}
+.pct{font-size:13px;color:var(--muted)}
+.deck-card .more{top:10px;right:10px}
+/* library */
+.lib-tools{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:22px}
+#lib-search{flex:1 1 220px;min-height:44px;font:16px var(--ui);padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#lib-filters{display:flex;flex-wrap:wrap;gap:6px}
+#lib-filters button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+#lib-filters button i{font-style:normal;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+#lib-filters button[aria-pressed=true]{background:var(--cloth);border-color:var(--cloth);color:var(--cloth-ink)}
+#lib-filters button[aria-pressed=true] i{color:inherit;opacity:.75}
+.sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+#lib-sort{min-height:40px;font:15px var(--ui);padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 24px}
+.book{position:relative}
+.book .cover{transition:transform .15s}
+.book .cover:hover{transform:translateY(-3px)}
+.fmt{position:absolute;top:8px;left:12px;z-index:2;font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:rgb(0 0 0/.55);color:#fff}
+.done-badge{position:absolute;bottom:12px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--ribbon);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
 .ribbon{position:absolute;left:0;bottom:0;height:5px;background:var(--ribbon);z-index:2}
 .meta{padding-top:10px;display:grid;gap:1px}
 .meta strong{font:600 15px/1.3 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta small{font-size:13px;color:var(--muted)}
-.remove{position:absolute;top:-10px;left:-10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1;opacity:0;transition:opacity .15s;z-index:3}
-.book:hover .remove,.remove:focus-visible{opacity:1}
-@media (hover:none){.remove{opacity:.9}}
-.drop{display:none;border:2px dashed var(--line);border-radius:12px;padding:48px 24px;text-align:center;background:var(--card)}
+.book .more{top:6px;right:6px;background:rgb(255 255 255/.92);color:#15222a;border-color:transparent}
+#lib-none{margin:8px 0 0}
+.sec-link{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;font:inherit;color:inherit}
+.sec-link svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.sec-link:hover svg{transform:translateX(3px)}
+.see-all-link{border:0;background:none;color:var(--cloth);font:600 15px var(--ui);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .see-all-link{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .see-all-link{color:var(--ink)}}
+.strip-wrap{position:relative}
+#lib-strip{list-style:none;margin:0;padding:4px 2px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 5 * 24px) / 6);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+#lib-strip>li{scroll-snap-align:start}
+@media (max-width:900px){#lib-strip{grid-auto-columns:calc((100% - 3 * 20px) / 4);gap:20px}}
+@media (max-width:600px){#lib-strip{grid-auto-columns:42%;gap:16px}}
+.strip-nav{position:absolute;top:calc(50% - 46px);z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 6px 16px -8px rgb(0 0 0/.4)}
+.strip-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.strip-nav:disabled{opacity:0;pointer-events:none}
+#strip-prev{left:-16px}#strip-next{right:-16px}
+@media (hover:none){.strip-nav{display:none}}
+.see-tile{display:grid;place-items:center;align-content:center;gap:8px;width:100%;aspect-ratio:2/3;border:2px dashed var(--line);border-radius:6px;background:var(--card);font:600 16px/1.3 var(--serif);text-align:center;padding:12px}
+.see-tile svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.see-tile:hover{border-color:var(--muted)}
+/* books read */
+#read-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px 24px}
+.read-row{position:relative;border-bottom:1px solid var(--line)}
+.read-open{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 48px 12px 0}
+.read-open .cover{box-shadow:0 1px 2px rgb(0 0 0/.2)}
+.read-open .gen{padding:5px}
+.read-open .gen b{font-size:8px}.read-open .gen i{display:none}
+.read-text{display:grid;gap:1px}
+.read-text strong{font:600 16px/1.3 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{font-size:13px;color:var(--muted)}
+.read-row .more{top:50%;right:0;transform:translateY(-50%)}
+/* empty library */
+.drop{display:none;border:2px dashed var(--line);border-radius:12px;padding:48px 24px;text-align:center;background:var(--card);margin-top:36px}
 #library.empty .drop{display:block}
-#library.empty #shelf,#library.empty #count{display:none}
+#library.empty .sec{display:none}
 .stack{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:150px;margin-bottom:24px}
 .stack i{display:block;width:var(--w);height:var(--h);border-radius:3px 3px 1px 1px;background:var(--c);box-shadow:inset -4px 0 0 rgb(0 0 0/.12)}
 .stack i:nth-child(5){transform:rotate(9deg);transform-origin:bottom left}
@@ -83,52 +154,114 @@ button{font:inherit;color:inherit;cursor:pointer}
 .drop p{color:var(--muted);margin:0 auto 22px;max-width:46ch}
 .formats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px;padding:0;list-style:none}
 .formats li{font-size:13px;font-weight:600;padding:4px 10px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
-.fineprint{font-size:13px;color:var(--muted);margin-top:28px}
+.fineprint{font-size:13px;color:var(--muted);margin-top:40px}
+.fineprint a{color:inherit}
 .touch{display:none}
 @media (hover:none) and (pointer:coarse){.touch{display:inline}.mouse{display:none}}
-@media (max-width:640px){.spines{display:none}}
-@media (max-width:480px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}}
-.fineprint a{color:inherit}
+@media (max-width:1000px){.spines{display:none}}
+@media (max-width:480px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.deck-open{grid-template-columns:72px minmax(0,1fr);gap:12px}}
+/* book menu */
+#book-menu{position:fixed;z-index:40;min-width:230px;max-width:min(300px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 18px 40px -18px rgb(0 0 0/.5)}
+#book-menu .menu-title{margin:4px 10px 6px;font:600 14px/1.3 var(--serif);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#book-menu button{display:block;width:100%;text-align:left;min-height:42px;padding:0 12px;border:0;background:none;border-radius:6px;font-size:15px}
+#book-menu button:hover,#book-menu button:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#book-menu .danger{color:var(--ribbon)}
+#book-menu .menu-warn{margin:0 10px 10px;font-size:14px;color:var(--muted);line-height:1.45}
+#book-menu .menu-row{display:flex;gap:8px;padding:0 4px 4px}
+#book-menu .menu-row button{flex:1;text-align:center;border:1px solid var(--line);font-weight:600}
+#book-menu .menu-row .danger-solid{background:var(--ribbon);border-color:var(--ribbon);color:#fff}
+#book-menu .menu-row .danger-solid:hover,#book-menu .menu-row .danger-solid:focus-visible{background:#b82832}
 </style>
 <main id="library" class="empty">
   <header class="band">
     <div class="spines" aria-hidden="true">
-      <i style="--w:26px;--h:120px"></i><i style="--w:38px;--h:150px"></i><i style="--w:22px;--h:100px"></i><i style="--w:30px;--h:170px"></i><i style="--w:44px;--h:135px"></i><i style="--w:24px;--h:155px"></i><i style="--w:34px;--h:112px"></i><i style="--w:28px;--h:182px"></i>
+      <i style="--w:26px;--h:104px;--c:#c9a227"><b>Emma</b><small>Austen</small></i><i style="--w:36px;--h:142px;--c:#d8343f"><b>Moby-Dick</b><small>Melville</small></i><i style="--w:24px;--h:120px;--c:#3f6e4f"><b>Walden</b><small>Thoreau</small></i><i style="--w:32px;--h:112px;--c:#5a4a7a"><b>Dracula</b><small>Stoker</small></i><i style="--w:40px;--h:136px;--c:#2b6276"><b>Middlemarch</b><small>Eliot</small></i><i style="--w:26px;--h:108px;--c:#8a5a3c"><b>Ulysses</b><small>Joyce</small></i><i style="--w:34px;--h:132px;--c:#6b7f86"><b>Persuasion</b><small>Austen</small></i>
     </div>
     <div class="band-in">
-      <div>
-        <h1>eBookshelf</h1>
-        <p>Read EPUB, Kindle (MOBI, AZW, AZW3), PDF, CBZ comics and FB2 right here. Books and your place in them stay in this browser.</p>
+      <h1>eBookshelf</h1>
+      <div class="band-actions">
+        <button class="btn btn-quiet" id="home-settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5h1L15 19M5.2 14h7.6"/><path d="M15.5 19l3-7.5h.6l3 7.5M16.5 16.6h4.6" stroke-width="1.5"/></svg>Reader settings</button>
+        <button class="btn btn-primary" data-pick>Add books</button>
       </div>
-      <button class="btn btn-primary" data-pick>Open a book</button>
     </div>
   </header>
-  <section class="shelf-wrap">
-    <p id="count"></p>
-    <ol id="shelf"></ol>
+  <div class="home">
+    <section class="sec" id="deck" aria-labelledby="deck-h">
+      <div class="sec-head"><h2 id="deck-h">Books on Deck</h2></div>
+      <ol id="deck-list"></ol>
+      <p class="hint" id="deck-empty">Books you’re partway through show up here, so you can jump back in.</p>
+    </section>
+
+    <section class="sec" id="lib" aria-labelledby="lib-h">
+      <div class="sec-head">
+        <h2 id="lib-h"><button class="sec-link" data-libview>Library<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></h2>
+        <button class="see-all-link" data-libview id="see-all"></button>
+      </div>
+      <div class="strip-wrap">
+        <button class="strip-nav" id="strip-prev" aria-label="Scroll library left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <ol id="lib-strip" tabindex="0" aria-label="Library, scrolls sideways"></ol>
+        <button class="strip-nav" id="strip-next" aria-label="Scroll library right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+
+    <section class="sec" id="read" aria-labelledby="read-h">
+      <div class="sec-head"><h2 id="read-h">Books Read</h2><p class="sec-note" id="read-count"></p></div>
+      <ol id="read-list"></ol>
+      <p class="hint" id="read-empty">Books you finish appear here with the date. You can also mark a book as finished from its ⋯ menu.</p>
+    </section>
+
     <div class="drop">
       <div class="stack" aria-hidden="true">
         <i style="--w:30px;--h:120px;--c:#1d4e5f"></i><i style="--w:42px;--h:146px;--c:#d8343f"></i><i style="--w:26px;--h:108px;--c:#c9a227"></i><i style="--w:36px;--h:134px;--c:#3f6e4f"></i><i style="--w:32px;--h:126px;--c:#5a4a7a"></i>
       </div>
-      <h2><span class="mouse">Drop a book anywhere on this page</span><span class="touch">Add your first book</span></h2>
-      <p><span class="mouse">Or choose one from your device.</span><span class="touch">Pick an EPUB, Kindle, PDF or comic file from Files or iCloud Drive.</span> Opened books are added to this shelf so you can pick up where you left off.</p>
-      <button class="btn btn-primary" data-pick>Choose a file</button>
+      <h2><span class="mouse">Drop books anywhere on this page</span><span class="touch">Add your first book</span></h2>
+      <p><span class="mouse">Or choose them from your computer. Pick one to start reading, or several to fill your library.</span><span class="touch">Pick EPUB, Kindle, PDF or comic files from Files or iCloud Drive. Choose one to start reading, or several to fill your library.</span></p>
+      <button class="btn btn-primary" data-pick>Choose files</button>
       <ul class="formats"><li>EPUB</li><li>MOBI</li><li>AZW</li><li>AZW3</li><li>PDF</li><li>CBZ</li><li>FB2</li></ul>
     </div>
-    <p class="fineprint">DRM-protected books from stores like Kindle or Kobo can’t be opened; DRM-free files work. Rendering by <a href="https://github.com/johnfactotum/foliate-js">foliate-js</a> and <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>.</p>
-  </section>
+    <p class="fineprint">DRM free books only. Books are stored locally. Rendering by <a href="https://github.com/johnfactotum/foliate-js">foliate-js</a> and <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>.</p>
+  </div>
 </main>
-<input type="file" id="file-input" hidden>
+<!-- ================= FULL LIBRARY ================= -->
+<style>
+#libview{min-height:100%;display:flex;flex-direction:column}
+.lv-band{background:var(--cloth);color:var(--cloth-ink)}
+.lv-band-in{max-width:1240px;margin:0 auto;padding:calc(16px + var(--st)) calc(24px + var(--sr)) 18px calc(24px + var(--sl));display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.lv-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:6px;border:0;background:rgb(255 255 255/.12);color:inherit;font-weight:600}
+.lv-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lv-band h1{font:800 clamp(30px,5vw,44px)/1.05 var(--serif);margin:0 auto 0 4px;letter-spacing:-.01em}
+.lv-body{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:24px calc(24px + var(--sr)) calc(64px + var(--sb)) calc(24px + var(--sl))}
+#count{margin:0 0 14px;color:var(--muted);font-size:14px}
+</style>
+<main id="libview" hidden>
+  <header class="lv-band"><div class="lv-band-in">
+    <button class="lv-back" id="lv-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>eBookshelf</button>
+    <h1>Library</h1>
+    <button class="btn btn-primary" data-pick>Add books</button>
+  </div></header>
+  <div class="lv-body">
+    <p id="count"></p>
+    <div class="lib-tools">
+      <input id="lib-search" type="search" placeholder="Search by title or author" aria-label="Search your library" autocomplete="off">
+      <div id="lib-filters" role="group" aria-label="Show">
+        <button data-filter="all">All<i></i></button><button data-filter="reading">Reading<i></i></button><button data-filter="unread">Not started<i></i></button><button data-filter="read">Finished<i></i></button>
+      </div>
+      <label class="sort">Sort
+        <select id="lib-sort"><option value="recent-read">Recently read</option><option value="recent-added">Recently added</option><option value="title">Title</option><option value="author">Author</option></select>
+      </label>
+    </div>
+    <ol id="shelf"></ol>
+    <p class="hint" id="lib-none" hidden></p>
+  </div>
+</main>
+<div id="book-menu" role="menu" hidden></div>
+<input type="file" id="file-input" hidden multiple>
 
 <!-- ================= READER ================= -->
 <style>
-#reader{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;--rbg:#fff;--rink:#1b1d1f;--rmuted:#6b7075;--rline:#e3e5e6;--rpanel:#fafafa;background:var(--rbg);color:var(--rink)}
-#reader[data-theme=sepia]{--rbg:#f3e9d2;--rink:#4a3a28;--rmuted:#86725a;--rline:#e2d5b8;--rpanel:#f8f0dd}
-#reader[data-theme=mist]{--rbg:#e4ebe8;--rink:#1d2a27;--rmuted:#5e6e6a;--rline:#cdd8d4;--rpanel:#edf2f0}
-#reader[data-theme=night]{--rbg:#15181c;--rink:#cfccc4;--rmuted:#8a8d90;--rline:#2a2f35;--rpanel:#1c2025;color-scheme:dark}
-#reader[data-fixed=true]{--rbg:#d9dcdc}
-#reader[data-fixed=true][data-theme=night]{--rbg:#0d0f11}
-#reader[data-fixed=true][data-theme=sepia]{--rbg:#ddd2b8}
+#reader{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--rbg);color:var(--rink)}
+.rt{--rbg:#fff;--rink:#1b1d1f;--rmuted:#6b7075;--rline:#e3e5e6;--rpanel:#fafafa;--rfix:#d9dcdc}
+#reader[data-fixed=true]{--rbg:var(--rfix)}
 .bar{display:flex;align-items:center;gap:4px;padding:calc(6px + var(--st)) calc(10px + var(--sr)) 6px calc(10px + var(--sl));border-bottom:1px solid var(--rline);background:var(--rbg);z-index:5}
 .ib{display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:8px;color:var(--rink)}
 .ib:hover,.ib[aria-pressed=true]{background:color-mix(in srgb,var(--rink) 9%,transparent)}
@@ -143,6 +276,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .zone:hover,.zone:focus-visible{opacity:1}
 .zone svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #zone-prev{left:0}#zone-next{right:0}
+#reader[data-flow=scrolled]:not([data-fixed=true]) .zone{display:none}
+.chapnav{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;max-width:calc(100% - 32px);min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--rline);background:var(--rpanel);color:var(--rink);font-size:15px;box-shadow:0 8px 24px -14px rgb(0 0 0/.5);white-space:nowrap}
+.chapnav span{color:var(--rmuted)}
+.chapnav b{font:600 15px var(--serif);overflow:hidden;text-overflow:ellipsis}
+.chapnav svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chapnav:hover{border-color:var(--ribbon)}
+#chap-prev{top:18px}#chap-next{bottom:22px}
 @media (hover:none){.zone{opacity:0!important}}
 .foot{padding:8px calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl));border-top:1px solid var(--rline);display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:13px;color:var(--rmuted)}
 .foot .ib{width:40px;height:40px}
@@ -160,7 +300,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pct{font-variant-numeric:tabular-nums;font-weight:600;color:var(--rink)}
 @media (max-width:600px){#loc{display:none}#reader[data-fixed=true] #loc{display:inline}#reader[data-fixed=true] #chapter{display:none}}
 </style>
-<section id="reader" hidden data-theme="paper">
+<section id="reader" class="rt" hidden data-theme="paper">
   <header class="bar">
     <button class="ib" id="back" aria-label="Back to shelf" title="Back to shelf"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="ib" id="btn-toc" aria-label="Contents" title="Contents" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h14"/></svg></button>
@@ -172,6 +312,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="stage">
     <button class="zone" id="zone-prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="zone" id="zone-next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="chapnav" id="chap-prev" hidden><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>Previous chapter:</span> <b></b></button>
+    <button class="chapnav" id="chap-next" hidden><span>Next chapter:</span> <b></b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
   <footer class="foot">
     <div class="track"><div id="ticks"></div><input type="range" id="progress" min="0" max="1" step="any" value="0" aria-label="Position in book"></div>
@@ -213,57 +355,129 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </aside>
 
-  <!-- settings -->
-  <style>
-  #settings{position:absolute;top:calc(57px + var(--st));right:calc(8px + var(--sr));width:min(340px,calc(100vw - 16px));max-height:calc(100% - 70px);overflow:auto;background:var(--rpanel);border:1px solid var(--rline);border-radius:10px;z-index:21;padding:16px 18px 18px;box-shadow:0 18px 40px -20px rgb(0 0 0/.5)}
-  #settings h3{margin:0;font:600 18px var(--serif)}
-  .s-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-  .s-head .ib{width:36px;height:36px}
-  .row{margin-top:14px}
-  .row>label,.row>span{display:flex;justify-content:space-between;font-size:13px;color:var(--rmuted);margin-bottom:6px}
-  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:color-mix(in srgb,var(--rink) 6%,transparent);padding:3px;border-radius:7px}
-  .seg button{border:0;background:none;min-height:38px;border-radius:5px;font-size:14px;color:var(--rink);padding:0 4px}
-  .seg button[aria-pressed=true]{background:var(--rbg);box-shadow:0 1px 3px rgb(0 0 0/.15);font-weight:600}
-  .swatches{display:flex;gap:10px}
-  .swatches button{width:44px;height:44px;border-radius:50%;border:1px solid var(--rline);font:600 15px var(--serif)}
-  .swatches button[aria-pressed=true]{outline:2px solid var(--ribbon);outline-offset:2px}
-  .rng{width:100%;accent-color:var(--ribbon)}
-  .chk{display:flex!important;gap:10px;align-items:center;justify-content:flex-start!important;color:var(--rink)!important;font-size:14px!important;min-height:36px}
-  .chk input{width:18px;height:18px;accent-color:var(--ribbon)}
-  #reader[data-fixed=true] .flow-only,#reader:not([data-fixed=true]) .fixed-only{display:none}
-  #reset-settings{margin-top:16px;border:0;background:none;color:var(--rmuted);text-decoration:underline;padding:8px 0;font-size:14px}
-  </style>
-  <div id="settings" hidden role="dialog" aria-label="Reading settings">
-    <div class="s-head"><h3>Reading settings</h3><button class="ib" id="close-settings" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="row"><span>Theme</span>
-      <div class="swatches">
-        <button data-set="theme" data-val="paper" style="background:#fff;color:#1b1d1f" aria-label="Paper">Aa</button>
-        <button data-set="theme" data-val="sepia" style="background:#f3e9d2;color:#4a3a28" aria-label="Sepia">Aa</button>
-        <button data-set="theme" data-val="mist" style="background:#e4ebe8;color:#1d2a27" aria-label="Mist">Aa</button>
-        <button data-set="theme" data-val="night" style="background:#15181c;color:#cfccc4" aria-label="Night">Aa</button>
-      </div>
-    </div>
-    <div class="flow-only">
-      <div class="row"><span>Typeface</span>
-        <div class="seg"><button data-set="font" data-val="original">Book’s</button><button data-set="font" data-val="literata" style="font-family:Literata,serif">Serif</button><button data-set="font" data-val="sans" style="font-family:system-ui,sans-serif">Sans</button><button data-set="font" data-val="atkinson" title="Atkinson Hyperlegible">Legible</button></div>
-      </div>
-      <div class="row"><label for="s-size">Text size <output for="s-size">100%</output></label><input class="rng" id="s-size" type="range" min="70" max="200" step="5" data-set="size"></div>
-      <div class="row"><label for="s-spacing">Line spacing <output for="s-spacing">1.5</output></label><input class="rng" id="s-spacing" type="range" min="1" max="2.4" step="0.1" data-set="spacing"></div>
-      <div class="row"><span>Layout</span><div class="seg"><button data-set="flow" data-val="paginated">Pages</button><button data-set="flow" data-val="scrolled">Scroll</button></div></div>
-      <div class="row"><span>Columns on wide screens</span><div class="seg"><button data-set="columns" data-val="auto">Two</button><button data-set="columns" data-val="one">One</button></div></div>
-      <div class="row"><span>Line width</span><div class="seg"><button data-set="width" data-val="narrow">Narrow</button><button data-set="width" data-val="medium">Medium</button><button data-set="width" data-val="wide">Wide</button></div></div>
-      <div class="row"><span>Margins</span><div class="seg"><button data-set="margin" data-val="small">Small</button><button data-set="margin" data-val="medium">Medium</button><button data-set="margin" data-val="large">Large</button></div></div>
-      <div class="row"><label class="chk"><input type="checkbox" id="s-justify" data-set="justify"> Justify and hyphenate</label></div>
-    </div>
-    <div class="fixed-only">
-      <div class="row"><span>Pages</span><div class="seg"><button data-set="spread" data-val="single">One at a time</button><button data-set="spread" data-val="spread">Two-page spread</button></div></div>
-      <div class="row"><span>Page fit</span><div class="seg"><button data-set="zoom" data-val="fit-page">Whole page</button><button data-set="zoom" data-val="fit-width">Width</button></div></div>
-      <div class="row"><label class="chk"><input type="checkbox" id="s-dim" data-set="dimPages"> Darken pages in Night theme</label></div>
-    </div>
-    <button id="reset-settings">Reset to defaults</button>
-  </div>
   <div id="scrim" hidden></div>
 </section>
+
+<!-- ================= READER SETTINGS (home: for all books; in a book: for that book) ================= -->
+<style>
+#settings{position:fixed;top:calc(57px + var(--st));right:calc(8px + var(--sr));width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 76px - var(--st));overflow:auto;background:var(--rpanel);color:var(--rink);border:1px solid var(--rline);border-radius:12px;z-index:45;padding:16px 18px 18px;box-shadow:0 18px 40px -20px rgb(0 0 0/.55)}
+#settings h3{margin:0;font:600 19px var(--serif)}
+.s-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.s-head .ib{width:36px;height:36px}
+.s-sub{margin:4px 0 0;font-size:14px;color:var(--rmuted)}
+#settings[data-mode=global] .book-only,#settings:not([data-mode=global]) .global-only{display:none}
+#settings[data-mode=fixed] .flow-only,#settings[data-mode=flow] .fixed-only{display:none}
+.s-book{margin-top:12px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--rink) 6%,transparent);font-size:14px}
+.s-book p{margin:0}
+#s-book-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#s-book-actions button{min-height:34px;padding:0 8px;font-size:13px!important;white-space:nowrap;border-radius:6px;border:1px solid var(--rline);background:var(--rbg);color:var(--rink);font-size:14px;font-weight:600}
+#s-book-actions #s-make-global{background:var(--ribbon);border-color:var(--ribbon);color:#fff}
+.s-group{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--rline);font:600 15px var(--serif)}
+.row{margin-top:14px}
+.row>label,.row>span{display:flex;justify-content:space-between;font-size:13px;color:var(--rmuted);margin-bottom:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:color-mix(in srgb,var(--rink) 6%,transparent);padding:3px;border-radius:7px}
+.seg button{border:0;background:none;min-height:38px;border-radius:5px;font-size:14px;color:var(--rink);padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--rbg);box-shadow:0 1px 3px rgb(0 0 0/.15);font-weight:600}
+#theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tgroup{display:grid;gap:6px;justify-items:center;padding:8px 2px;border-radius:8px;background:color-mix(in srgb,var(--rink) 4%,transparent)}
+.tgroup>span{font-size:12px;font-weight:600;color:var(--rmuted)}
+.tgroup button{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:2px;color:var(--rink);border-radius:8px}
+.tgroup i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:600 15px var(--serif);font-style:normal;border:1px solid color-mix(in srgb,var(--rink) 22%,transparent)}
+.tgroup small{font-size:12px}
+.tgroup button[aria-pressed=true] i{outline:2px solid var(--ribbon);outline-offset:2px}
+.tgroup button[aria-pressed=true] small{font-weight:700}
+.rng{width:100%;accent-color:var(--ribbon)}
+.chk{display:flex!important;gap:10px;align-items:center;justify-content:flex-start!important;color:var(--rink)!important;font-size:14px!important;min-height:36px}
+.chk input{width:18px;height:18px;accent-color:var(--ribbon)}
+.hc-note{margin:10px 0 0;font-size:14px;line-height:1.45}
+.hc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hc-row button,.hc-row a{min-height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--rline);background:var(--rbg);color:var(--rink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none}
+.hc-row .primary,.hc-row a{background:var(--ribbon);border-color:var(--ribbon);color:#fff}
+#hc-code{margin-top:12px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--rink) 6%,transparent);font-size:14px}
+#hc-code p{margin:0}
+#hc-code-value{font:700 28px/1.2 var(--ui);letter-spacing:.12em;margin:8px 0!important}
+#reset-settings{margin-top:16px;border:0;background:none;color:var(--rmuted);text-decoration:underline;padding:8px 0;font-size:14px}
+</style>
+<div id="settings" class="rt" hidden role="dialog" aria-labelledby="s-title" data-theme="paper" data-mode="global">
+  <div class="s-head"><h3 id="s-title">Reader settings</h3><button class="ib" id="close-settings" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="s-sub global-only">Used for every book, except changes you make inside a particular book.</p>
+  <div class="s-book book-only">
+    <p id="s-book-note"></p>
+    <div id="s-book-actions" hidden><button id="s-make-global">Use for all books</button><button id="s-use-global">Revert to Global</button></div>
+  </div>
+  <div class="row"><span>Theme</span><div id="theme-grid"></div></div>
+  <div class="flow-only">
+    <h4 class="s-group global-only">Books (EPUB, Kindle, FB2)</h4>
+    <div class="row"><span>Typeface</span>
+      <div class="seg"><button data-set="font" data-val="original">Book’s</button><button data-set="font" data-val="literata" style="font-family:Literata,serif">Serif</button><button data-set="font" data-val="sans" style="font-family:system-ui,sans-serif">Sans</button><button data-set="font" data-val="atkinson" title="Atkinson Hyperlegible">Legible</button></div>
+    </div>
+    <div class="row"><label for="s-size">Text size <output for="s-size">100%</output></label><input class="rng" id="s-size" type="range" min="70" max="200" step="5" data-set="size"></div>
+    <div class="row"><label for="s-spacing">Line spacing <output for="s-spacing">1.5</output></label><input class="rng" id="s-spacing" type="range" min="1" max="2.4" step="0.1" data-set="spacing"></div>
+    <div class="row"><span>Layout</span><div class="seg"><button data-set="flow" data-val="paginated">Pages</button><button data-set="flow" data-val="scrolled">Scroll</button></div></div>
+    <div class="row"><span>Columns on wide screens</span><div class="seg"><button data-set="columns" data-val="auto">Two</button><button data-set="columns" data-val="one">One</button></div></div>
+    <div class="row"><span>Line width</span><div class="seg"><button data-set="width" data-val="narrow">Narrow</button><button data-set="width" data-val="medium">Medium</button><button data-set="width" data-val="wide">Wide</button></div></div>
+    <div class="row"><span>Margins</span><div class="seg"><button data-set="margin" data-val="small">Small</button><button data-set="margin" data-val="medium">Medium</button><button data-set="margin" data-val="large">Large</button></div></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s-justify" data-set="justify"> Justify and hyphenate</label></div>
+  </div>
+  <div class="fixed-only">
+    <h4 class="s-group global-only">PDFs and comics</h4>
+    <div class="row"><span>Pages</span><div class="seg"><button data-set="spread" data-val="single">One at a time</button><button data-set="spread" data-val="spread">Two-page spread</button></div></div>
+    <div class="row"><span>Page fit</span><div class="seg"><button data-set="zoom" data-val="fit-page">Whole page</button><button data-set="zoom" data-val="fit-width">Width</button></div></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="s-dim" data-set="dimPages"> Darken pages in dark themes (Slate, Night, Black)</label></div>
+  </div>
+  <h4 class="s-group global-only">Hardcover</h4>
+  <div id="hc-settings" class="global-only"></div>
+  <div id="hc-code" class="global-only" hidden>
+    <p id="hc-code-msg"></p>
+    <p id="hc-code-value" aria-live="polite"></p>
+    <div class="hc-row"><a id="hc-code-link" target="_blank" rel="noopener" hidden></a><button id="hc-code-close">Cancel</button></div>
+  </div>
+  <button id="reset-settings" class="global-only">Reset reader settings to defaults</button>
+</div>
+
+<!-- ================= HARDCOVER (per book) ================= -->
+<style>
+#hc-dialog{position:fixed;inset:0;z-index:55;background:rgb(10 20 25/.45);display:grid;place-items:center;padding:16px}
+.hc-box{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:18px 20px 20px;box-shadow:0 24px 60px -24px rgb(0 0 0/.6)}
+.hc-box h3{margin:0;font:600 20px var(--serif)}
+#hc-d-book{margin:2px 0 0;color:var(--muted);font-size:14px}
+.hc-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.hc-x{width:40px;height:40px;border:0;background:none;border-radius:8px;font-size:22px;line-height:1}
+.hc-x:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#hc-d-off{margin:14px 0 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:15px}
+#hc-d-linked{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px}
+#hc-d-linked p{margin:0}
+#hc-d-match{font:600 16px/1.35 var(--serif)}
+#hc-d-status{font-size:13px;color:var(--muted);margin-top:4px!important}
+.hc-actions{display:flex;gap:8px;margin-top:10px}
+.hc-actions button{min-height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+#hc-d-sync{background:var(--cloth);border-color:var(--cloth);color:var(--cloth-ink)}
+#hc-d-search-label{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+#hc-search-form{display:flex;gap:8px}
+#hc-q{flex:1;min-height:44px;font:16px var(--ui);padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#hc-search-form button{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ribbon);color:#fff;font-weight:600}
+#hc-results{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#hc-results button{display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#hc-results button:hover{border-color:var(--muted)}
+#hc-results strong{font:600 15px/1.3 var(--serif)}
+#hc-results span{font-size:13px;color:var(--muted)}
+.hc-msg{color:var(--muted);font-size:14px;padding:6px 2px}
+</style>
+<div id="hc-dialog" hidden role="dialog" aria-labelledby="hc-d-title">
+  <div class="hc-box">
+    <div class="hc-head"><div><h3 id="hc-d-title">Hardcover</h3><p id="hc-d-book"></p></div><button class="hc-x" id="hc-d-close" aria-label="Close">×</button></div>
+    <p id="hc-d-off" hidden></p>
+    <div id="hc-d-linked" hidden>
+      <p>Linked to</p><p id="hc-d-match"></p><p id="hc-d-status"></p>
+      <div class="hc-actions"><button id="hc-d-sync">Sync now</button><button id="hc-d-unlink">Unlink</button></div>
+    </div>
+    <div id="hc-d-search" hidden>
+      <p id="hc-d-search-label"></p>
+      <form id="hc-search-form" role="search"><input id="hc-q" type="search" placeholder="Title and author" aria-label="Search Hardcover" autocomplete="off"><button>Search</button></form>
+      <ol id="hc-results"></ol>
+    </div>
+  </div>
+</div>
 
 <!-- ================= OVERLAYS ================= -->
 <style>
@@ -7356,67 +7570,337 @@ var checkKindleDRM = async (file) => {
   const buf = new DataView(await file.slice(rec0, rec0 + 16).arrayBuffer());
   if (buf.getUint16(12)) throw new Error("This Kindle book is DRM-protected, so its text is encrypted and can\u2019t be displayed. Only DRM-free MOBI, AZW and AZW3 files can be opened.");
 };
+var LIB_KEY = "shelf-reader-library";
+var libPrefs = { sort: "recent-read", filter: "all" };
+try {
+  Object.assign(libPrefs, JSON.parse(localStorage.getItem(LIB_KEY) || "{}"));
+} catch {
+}
+var saveLibPrefs = () => {
+  try {
+    localStorage.setItem(LIB_KEY, JSON.stringify(libPrefs));
+  } catch {
+  }
+};
+var libQuery = "";
 var coverURLs = /* @__PURE__ */ new Map();
 var coverURL = (rec) => {
   if (!rec.cover) return null;
   if (!coverURLs.has(rec.id)) coverURLs.set(rec.id, URL.createObjectURL(rec.cover));
   return coverURLs.get(rec.id);
 };
-var hue = (s3) => [...s3].reduce((h3, c3) => (h3 * 31 + c3.charCodeAt(0)) % 360, 7);
+var hue = (s3) => [...String(s3)].reduce((h3, c3) => (h3 * 31 + c3.charCodeAt(0)) % 360, 7);
+var fmtDate = (t3) => new Date(t3).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" });
 var relTime = (t3) => {
-  if (!t3) return "Not opened yet";
+  if (!t3) return "Not started";
   const days = Math.floor((Date.now() - t3) / 864e5);
   if (days < 1) return "Read today";
   if (days < 2) return "Read yesterday";
   if (days < 30) return `Read ${days} days ago`;
-  return "Read " + new Date(t3).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" });
+  return "Read " + fmtDate(t3);
+};
+var finishedList = (b3) => Array.isArray(b3.finishedAt) ? b3.finishedAt : [];
+var isReading = (b3) => !!b3.lastOpened && !b3.done;
+var isRead = (b3) => finishedList(b3).length > 0;
+var statusOf = (b3) => b3.done ? "read" : b3.lastOpened ? "reading" : "unread";
+async function allBooks() {
+  const books = [...await store.all(), ...memoryBooks.values()];
+  return books.filter((b3, i3, a3) => a3.findIndex((x3) => x3.id === b3.id) === i3);
+}
+var booksById = /* @__PURE__ */ new Map();
+var coverHTML = (b3) => {
+  const url = coverURL(b3);
+  return url ? `<img src="${url}" alt="" loading="lazy">` : `<span class="gen"><b>${esc(b3.title)}</b><i>${esc(b3.author || "")}</i></span>`;
+};
+var menuBtn = (b3) => `<button class="more" data-menu="${esc(b3.id)}" aria-label="Options for ${esc(b3.title)}" aria-haspopup="menu">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>`;
+var deckCard = (b3) => {
+  const pct = Math.round((b3.fraction || 0) * 100);
+  return `<li class="deck-card">
+        <button class="deck-open" data-open="${esc(b3.id)}" aria-label="Continue ${esc(b3.title)}">
+            <span class="cover" style="--h:${hue(b3.title || b3.name)}">${coverHTML(b3)}</span>
+            <span class="deck-text">
+                <strong>${esc(b3.title)}</strong>
+                <span class="by">${esc(b3.author || "Unknown author")}</span>
+                ${b3.chapter ? `<span class="ch">${esc(b3.chapter)}</span>` : ""}
+                <span class="prog"><i style="width:${pct}%"></i></span>
+                <span class="pct">${pct}% \xB7 ${relTime(b3.lastOpened)}</span>
+            </span>
+        </button>
+        ${menuBtn(b3)}
+    </li>`;
+};
+var libCard = (b3) => {
+  const pct = Math.round((b3.fraction || 0) * 100);
+  const st2 = statusOf(b3);
+  const note = st2 === "read" ? "Finished" : st2 === "reading" ? `${pct}% \xB7 ${relTime(b3.lastOpened)}` : "Not started";
+  return `<li class="book">
+        <button class="cover" data-open="${esc(b3.id)}" aria-label="Open ${esc(b3.title)}" style="--h:${hue(b3.title || b3.name)}">
+            ${coverHTML(b3)}
+            <span class="fmt">${esc(b3.format)}</span>
+            ${st2 === "read" ? '<span class="done-badge" aria-label="Finished">\u2713</span>' : ""}
+            ${st2 === "reading" && pct ? `<span class="ribbon" style="width:${pct}%"></span>` : ""}
+        </button>
+        <div class="meta">
+            <strong title="${esc(b3.title)}">${esc(b3.title)}</strong>
+            <span>${esc(b3.author || "Unknown author")}</span>
+            <small>${note}${b3.file ? "" : " \xB7 file not kept"}</small>
+        </div>
+        ${menuBtn(b3)}
+    </li>`;
+};
+var readRow = (b3) => {
+  const dates = finishedList(b3);
+  const last = dates[dates.length - 1];
+  return `<li class="read-row">
+        <button class="read-open" data-open="${esc(b3.id)}" aria-label="Open ${esc(b3.title)}">
+            <span class="cover" style="--h:${hue(b3.title || b3.name)}">${coverHTML(b3)}</span>
+            <span class="read-text">
+                <strong>${esc(b3.title)}</strong>
+                <span class="by">${esc(b3.author || "Unknown author")}</span>
+                <span class="when">Finished ${fmtDate(last)}${dates.length > 1 ? ` \xB7 read ${dates.length} times` : ""}</span>
+            </span>
+        </button>
+        ${menuBtn(b3)}
+    </li>`;
+};
+var SORTS = {
+  "recent-read": (a3, b3) => (b3.lastOpened || 0) - (a3.lastOpened || 0) || (b3.added || 0) - (a3.added || 0),
+  "recent-added": (a3, b3) => (b3.added || 0) - (a3.added || 0),
+  "title": (a3, b3) => (a3.title || "").localeCompare(b3.title || "", void 0, { sensitivity: "base" }),
+  "author": (a3, b3) => (a3.author || "~").localeCompare(b3.author || "~", void 0, { sensitivity: "base" }) || (a3.title || "").localeCompare(b3.title || "")
 };
 async function renderLibrary() {
-  const books = [...await store.all(), ...memoryBooks.values()].filter((b3, i3, a3) => a3.findIndex((x3) => x3.id === b3.id) === i3).sort((a3, b3) => (b3.lastOpened || b3.added) - (a3.lastOpened || a3.added));
-  $2("#shelf").innerHTML = books.map((b3) => {
-    const url = coverURL(b3);
-    const pct = Math.round((b3.fraction || 0) * 100);
-    return `<li class="book" data-id="${esc(b3.id)}">
-            <button class="cover" data-open="${esc(b3.id)}" aria-label="Open ${esc(b3.title)}"
-                style="--h:${hue(b3.title || b3.name)}">
-                ${url ? `<img src="${url}" alt="">` : `<span class="gen"><b>${esc(b3.title)}</b><i>${esc(b3.author || "")}</i></span>`}
-                <span class="fmt">${esc(b3.format)}</span>
-                ${pct ? `<span class="ribbon" style="width:${pct}%"></span>` : ""}
-            </button>
-            <div class="meta">
-                <strong title="${esc(b3.title)}">${esc(b3.title)}</strong>
-                <span>${esc(b3.author || "Unknown author")}</span>
-                <small>${pct ? pct + "% \xB7 " : ""}${relTime(b3.lastOpened)}${b3.file ? "" : " \xB7 not kept"}</small>
-            </div>
-            <button class="remove" data-remove="${esc(b3.id)}" aria-label="Remove ${esc(b3.title)} from shelf">\xD7</button>
-        </li>`;
-  }).join("");
-  $2("#library").classList.toggle("empty", !books.length);
-  $2("#count").textContent = books.length ? `${books.length} ${books.length === 1 ? "book" : "books"} on this shelf` : "";
+  const books = await allBooks();
+  booksById = new Map(books.map((b3) => [b3.id, b3]));
+  const empty = !books.length;
+  $2("#library").classList.toggle("empty", empty);
+  const deck = books.filter(isReading).sort(SORTS["recent-read"]);
+  $2("#deck-list").innerHTML = deck.map(deckCard).join("");
+  $2("#deck-empty").hidden = deck.length > 0;
+  const counts = {
+    all: books.length,
+    reading: books.filter(isReading).length,
+    unread: books.filter((b3) => statusOf(b3) === "unread").length,
+    read: books.filter((b3) => b3.done).length
+  };
+  for (const b3 of document.querySelectorAll("#lib-filters [data-filter]")) {
+    b3.setAttribute("aria-pressed", b3.dataset.filter === libPrefs.filter);
+    b3.querySelector("i").textContent = counts[b3.dataset.filter];
+  }
+  $2("#lib-sort").value = libPrefs.sort;
+  const q2 = libQuery.trim().toLowerCase();
+  const shown = books.filter((b3) => libPrefs.filter === "all" || statusOf(b3) === libPrefs.filter).filter((b3) => !q2 || `${b3.title} ${b3.author} ${b3.name}`.toLowerCase().includes(q2)).sort(SORTS[libPrefs.sort] || SORTS["recent-read"]);
+  $2("#shelf").innerHTML = shown.map(libCard).join("");
+  $2("#count").textContent = `${books.length} ${books.length === 1 ? "book" : "books"} in your library`;
+  const filterName = { reading: "in progress", unread: "not started", read: "finished" }[libPrefs.filter];
+  $2("#lib-none").hidden = shown.length > 0;
+  $2("#lib-none").textContent = empty ? "Your library is empty. Use Add books to bring some in." : q2 ? `No ${filterName ? filterName + " " : ""}books match \u201C${libQuery.trim()}\u201D.` : `No ${filterName || ""} books yet.`;
+  const STRIP_MAX = 18;
+  const strip = [...books].sort(SORTS[libPrefs.sort] || SORTS["recent-read"]);
+  $2("#lib-strip").innerHTML = strip.slice(0, STRIP_MAX).map(libCard).join("") + (books.length > STRIP_MAX ? `<li><button class="see-tile" data-libview>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            See all ${books.length} books</button></li>` : "");
+  $2("#see-all").textContent = `See all ${books.length}`;
+  $2("#see-all").hidden = !books.length;
+  updateStripNav();
+  if ($2("#libview").hidden === false && empty) $2("#lib-none").hidden = false;
+  const read = books.filter(isRead).sort((a3, b3) => finishedList(b3).at(-1) - finishedList(a3).at(-1));
+  $2("#read-list").innerHTML = read.map(readRow).join("");
+  $2("#read-empty").hidden = read.length > 0;
+  $2("#read-count").textContent = read.length ? `${read.length} ${read.length === 1 ? "book" : "books"}` : "";
 }
-$2("#shelf").addEventListener("click", async (e3) => {
-  const open = e3.target.closest("[data-open]")?.dataset.open;
-  const remove = e3.target.closest("[data-remove]")?.dataset.remove;
-  if (remove) {
-    const rec = await store.get(remove) || memoryBooks.get(remove);
-    memoryBooks.delete(remove);
-    await store.del(remove);
-    URL.revokeObjectURL(coverURLs.get(remove));
-    coverURLs.delete(remove);
-    renderLibrary();
-    toast(`Removed \u201C${rec?.title || "book"}\u201D from your shelf.`);
-  } else if (open) {
-    const rec = await store.get(open) || memoryBooks.get(open);
-    if (!rec?.file) return toast("This book wasn\u2019t kept in the browser. Open the file again to read it.", true);
-    const file = new File([rec.file], rec.name, { type: rec.file.type });
-    openBook(file, rec);
+$2("#lib-search").addEventListener("input", (e3) => {
+  libQuery = e3.target.value;
+  renderLibrary();
+});
+$2("#lib-sort").addEventListener("change", (e3) => {
+  libPrefs.sort = e3.target.value;
+  saveLibPrefs();
+  renderLibrary();
+});
+$2("#lib-filters").addEventListener("click", (e3) => {
+  const b3 = e3.target.closest("[data-filter]");
+  if (!b3) return;
+  libPrefs.filter = b3.dataset.filter;
+  saveLibPrefs();
+  renderLibrary();
+});
+var menuFor = null;
+var menuAnchor = null;
+function placeMenu() {
+  const m3 = $2("#book-menu"), r3 = menuAnchor.getBoundingClientRect();
+  const w3 = m3.offsetWidth, h3 = m3.offsetHeight;
+  m3.style.left = Math.max(8, Math.min(innerWidth - w3 - 8, r3.right - w3)) + "px";
+  m3.style.top = (r3.bottom + h3 + 8 > innerHeight ? Math.max(8, r3.top - h3 - 6) : r3.bottom + 6) + "px";
+}
+function confirmRemove(id) {
+  const b3 = booksById.get(id);
+  $2("#book-menu").innerHTML = `
+        <p class="menu-title">Remove \u201C${esc(b3?.title || "this book")}\u201D?</p>
+        <p class="menu-warn">It will be taken out of your library along with its reading progress and finish dates. The original file on your device isn\u2019t touched.</p>
+        <div class="menu-row"><button role="menuitem" data-act="cancel">Cancel</button><button role="menuitem" data-act="remove-yes" class="danger-solid">Yes, remove</button></div>`;
+  placeMenu();
+  $2("#book-menu [data-act=cancel]").focus({ preventScroll: true });
+}
+function openMenu(id, anchor) {
+  menuAnchor = anchor;
+  const b3 = booksById.get(id);
+  if (!b3) return;
+  menuFor = id;
+  const m3 = $2("#book-menu");
+  m3.innerHTML = `
+        <p class="menu-title">${esc(b3.title)}</p>
+        <button role="menuitem" data-act="open">${b3.done ? "Open" : b3.lastOpened ? "Continue reading" : "Start reading"}</button>
+        ${b3.done || isRead(b3) ? '<button role="menuitem" data-act="again">Read again from the start</button>' : ""}
+        ${b3.done ? '<button role="menuitem" data-act="unread">Mark as not finished</button>' : '<button role="menuitem" data-act="finish">Mark as finished</button>'}
+        ${isRead(b3) ? '<button role="menuitem" data-act="clear">Remove from Books Read</button>' : ""}
+        <button role="menuitem" data-act="hardcover">Hardcover${b3.hc?.bookId ? " (linked)" : "\u2026"}</button>
+        <button role="menuitem" data-act="remove" class="danger">Remove from library\u2026</button>`;
+  m3.hidden = false;
+  placeMenu();
+  m3.querySelector("button")?.focus({ preventScroll: true });
+}
+var closeMenu = () => {
+  $2("#book-menu").hidden = true;
+  menuFor = null;
+};
+document.addEventListener("click", (e3) => {
+  const btn = e3.target.closest("[data-menu]");
+  if (btn) {
+    e3.stopPropagation();
+    menuFor === btn.dataset.menu ? closeMenu() : openMenu(btn.dataset.menu, btn);
+    return;
+  }
+  if (!e3.composedPath().includes($2("#book-menu"))) closeMenu();
+});
+addEventListener("keydown", (e3) => {
+  if (e3.key === "Escape" && menuFor) closeMenu();
+});
+addEventListener("resize", closeMenu);
+addEventListener("scroll", () => {
+  if (!menuFor) return;
+  const r3 = menuAnchor?.getBoundingClientRect();
+  if (!menuAnchor?.isConnected || r3.bottom < 0 || r3.top > innerHeight) closeMenu();
+  else placeMenu();
+}, true);
+$2("#book-menu").addEventListener("click", async (e3) => {
+  const act = e3.target.closest("[data-act]")?.dataset.act;
+  if (!act || !menuFor) return;
+  const id = menuFor;
+  if (act === "remove") return confirmRemove(id);
+  if (act === "hardcover") {
+    closeMenu();
+    return openHardcoverDialog(id);
+  }
+  closeMenu();
+  if (act === "cancel") return;
+  const b3 = await store.get(id) || memoryBooks.get(id);
+  if (!b3) return;
+  if (act === "open") return openRecord(b3);
+  if (act === "again") {
+    b3.done = false;
+    b3.cfi = null;
+    b3.fraction = 0;
+    b3.chapter = "";
+    await persist(b3);
+    return openRecord(b3);
+  }
+  if (act === "finish") {
+    markFinished(b3);
+    toast(`\u201C${b3.title}\u201D moved to Books Read.`);
+  }
+  if (act === "unread") {
+    b3.done = false;
+    hcQueue(b3, "start");
+    toast(`\u201C${b3.title}\u201D is back on deck.`);
+  }
+  if (act === "clear") {
+    b3.finishedAt = [];
+    b3.done = false;
+    toast(`Removed \u201C${b3.title}\u201D from Books Read.`);
+  }
+  if (act === "remove-yes") {
+    memoryBooks.delete(id);
+    await store.del(id);
+    URL.revokeObjectURL(coverURLs.get(id));
+    coverURLs.delete(id);
+    toast(`Removed \u201C${b3.title}\u201D from your library.`);
+    return renderLibrary();
+  }
+  await persist(b3);
+  renderLibrary();
+});
+function markFinished(b3) {
+  b3.done = true;
+  b3.finishedAt = [...finishedList(b3), Date.now()];
+  hcQueue(b3, "finished");
+}
+document.addEventListener("click", (e3) => {
+  const id = e3.target.closest("[data-open]")?.dataset.open;
+  if (!id || !$2("#reader").hidden) return;
+  const b3 = booksById.get(id);
+  if (b3) openRecord(b3);
+});
+async function openRecord(rec) {
+  const fresh = await store.get(rec.id) || memoryBooks.get(rec.id) || rec;
+  if (!fresh.file) return toast("This book\u2019s file wasn\u2019t kept in the browser. Open the file again to read it.", true);
+  openBook(new File([fresh.file], fresh.name, { type: fresh.file.type }), fresh);
+}
+var openLibView = () => {
+  if (location.hash !== "#library") location.hash = "library";
+  else showLibFromHash();
+};
+function showLibFromHash() {
+  const want = location.hash === "#library" ? "libview" : "library";
+  if (!$2("#reader").hidden) {
+    homeView = want;
+    return;
+  }
+  showView(want);
+  scrollTo(0, 0);
+  if (want === "libview") setTimeout(() => matchMedia("(hover:hover)").matches && $2("#lib-search").focus(), 50);
+}
+addEventListener("hashchange", showLibFromHash);
+document.addEventListener("click", (e3) => {
+  if (e3.target.closest("[data-libview]")) openLibView();
+});
+$2("#lv-back").addEventListener("click", () => {
+  if (history.length > 1 && location.hash === "#library") history.back();
+  else {
+    history.replaceState(null, "", location.pathname + location.search);
+    showLibFromHash();
   }
 });
+function updateStripNav() {
+  const el = $2("#lib-strip");
+  const max = el.scrollWidth - el.clientWidth;
+  $2("#strip-prev").disabled = el.scrollLeft <= 4;
+  $2("#strip-next").disabled = el.scrollLeft >= max - 4;
+}
+var stripStep = (dir) => {
+  const el = $2("#lib-strip");
+  el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: "smooth" });
+};
+$2("#strip-prev").addEventListener("click", () => stripStep(-1));
+$2("#strip-next").addEventListener("click", () => stripStep(1));
+$2("#lib-strip").addEventListener("scroll", updateStripNav, { passive: true });
+$2("#lib-strip").addEventListener("keydown", (e3) => {
+  if (e3.key === "ArrowRight") {
+    e3.preventDefault();
+    stripStep(1);
+  }
+  if (e3.key === "ArrowLeft") {
+    e3.preventDefault();
+    stripStep(-1);
+  }
+});
+addEventListener("resize", updateStripNav);
 var pick = () => $2("#file-input").click();
 $2("#file-input").addEventListener("change", (e3) => {
-  const f3 = e3.target.files[0];
+  const files = [...e3.target.files];
   e3.target.value = "";
-  if (f3) openFile(f3);
+  addFiles(files);
 });
 for (const b3 of document.querySelectorAll("[data-pick]")) b3.addEventListener("click", pick);
 var dragDepth = 0;
@@ -7437,14 +7921,58 @@ addEventListener("drop", (e3) => {
   e3.preventDefault();
   dragDepth = 0;
   document.body.classList.remove("dragging");
-  const f3 = [...e3.dataTransfer.files][0];
-  if (f3) openFile(f3);
+  addFiles([...e3.dataTransfer.files]);
 });
 var idOf = (f3) => `${f3.name}:${f3.size}:${f3.lastModified}`;
+async function addFiles(files) {
+  if (!files.length) return;
+  if (files.length === 1) return openFile(files[0]);
+  let added = 0, skipped = 0, failed = [];
+  for (const [i3, file] of files.entries()) {
+    busy(`Adding books\u2026 ${i3 + 1} of ${files.length}`);
+    const id = idOf(file);
+    if (await store.get(id) || memoryBooks.get(id)) {
+      skipped++;
+      continue;
+    }
+    try {
+      await checkKindleDRM(file);
+      const book = await makeBook(file);
+      const meta = book.metadata || {};
+      const rec = {
+        id,
+        name: file.name,
+        format: formatOf(file.name),
+        added: Date.now(),
+        file,
+        title: lang(meta.title) || file.name.replace(/\.[^.]+$/, ""),
+        author: contributor(meta.author),
+        finishedAt: []
+      };
+      try {
+        rec.cover = await book.getCover?.();
+      } catch {
+      }
+      book.destroy?.();
+      await persist(rec);
+      added++;
+    } catch (err) {
+      console.error(err);
+      failed.push(file.name);
+    }
+  }
+  busy(false);
+  if ($2("#reader").hidden) renderLibrary();
+  const parts = [];
+  if (added) parts.push(`Added ${added} ${added === 1 ? "book" : "books"} to your library.`);
+  if (skipped) parts.push(`${skipped} ${skipped === 1 ? "was" : "were"} already there.`);
+  if (failed.length) parts.push(`Couldn\u2019t open: ${failed.join(", ")} (unsupported, damaged or DRM-protected).`);
+  toast(parts.join(" "), failed.length > 0 && !added);
+}
 async function openFile(file) {
   const id = idOf(file);
   const rec = await store.get(id) || memoryBooks.get(id);
-  openBook(file, rec || { id, name: file.name, format: formatOf(file.name), added: Date.now() }, !rec);
+  openBook(file, rec || { id, name: file.name, format: formatOf(file.name), added: Date.now(), finishedAt: [] }, !rec);
 }
 var view;
 var current;
@@ -7452,6 +7980,9 @@ var currentFile;
 var isFixed = false;
 var saveTimer;
 var tocItems = [];
+var chapterIndex = [];
+var curSection = 0;
+var ready = false;
 var busy = (msg) => {
   $2("#busy").hidden = !msg;
   if (msg) $2("#busy-msg").textContent = msg;
@@ -7461,8 +7992,10 @@ async function openBook(file, rec, isNew = false) {
   closeReader(false);
   try {
     await checkKindleDRM(file);
+    ready = false;
+    curSection = 0;
     const made = await makeBook(file);
-    if (made.rendition?.layout === "pre-paginated" && settings.spread === "single")
+    if (made.rendition?.layout === "pre-paginated" && { ...settings, ...rec.settings || {} }.spread === "single")
       made.rendition.spread = "none";
     view = document.createElement("foliate-view");
     view.id = "view";
@@ -7489,6 +8022,12 @@ async function openBook(file, rec, isNew = false) {
     });
     view.addEventListener("relocate", onRelocate);
     view.addEventListener("load", onLoad);
+    view.renderer.addEventListener("relocate", (e3) => {
+      curSection = e3.detail.index ?? curSection;
+      updateChapterNav();
+    });
+    view.renderer.addEventListener("scroll", updateChapterNav);
+    chapterIndex = flattenTOC(book.toc || []);
     document.title = rec.title;
     $2("#book-title").textContent = rec.title;
     $2("#book-author").textContent = rec.author || "";
@@ -7498,6 +8037,10 @@ async function openBook(file, rec, isNew = false) {
     applySettings();
     showView("reader");
     await view.init({ lastLocation: rec.cfi, showTextStart: !rec.cfi });
+    setTimeout(() => {
+      ready = true;
+    }, 600);
+    hcOnOpen(rec, book);
     await persist(rec);
     busy(false);
   } catch (err) {
@@ -7527,7 +8070,10 @@ var lang = (x3) => !x3 ? "" : typeof x3 === "string" ? x3 : Object.values(x3)[0]
 var contributor = (c3) => !c3 ? "" : Array.isArray(c3) ? c3.map((x3) => typeof x3 === "string" ? x3 : lang(x3?.name)).filter(Boolean).join(", ") : typeof c3 === "string" ? c3 : lang(c3?.name);
 function closeReader(toLibrary = true) {
   clearTimeout(saveTimer);
-  if (current && view?.lastLocation) savePosition();
+  if (current && view?.lastLocation) {
+    savePosition();
+    hcProgress(current, true);
+  }
   if (view) {
     view.close?.();
     view.remove();
@@ -7540,30 +8086,40 @@ function closeReader(toLibrary = true) {
   if (toLibrary) {
     current = null;
     document.title = "eBookshelf";
-    showView("library");
+    showView(homeView);
     renderLibrary();
   }
 }
 $2("#back").addEventListener("click", () => closeReader());
+var homeView = "library";
 var showView = (name) => {
+  if (name !== "reader") homeView = name;
   $2("#library").hidden = name !== "library";
+  $2("#libview").hidden = name !== "libview";
   $2("#reader").hidden = name !== "reader";
 };
 function onLoad({ detail: { doc } }) {
   doc.addEventListener("keydown", onKey);
 }
 function onRelocate({ detail }) {
-  const { fraction = 0, section, location, tocItem, pageItem } = detail;
+  const { fraction = 0, section, location: location2, tocItem, pageItem } = detail;
   const pct = Math.round(fraction * 100);
   $2("#progress").value = fraction;
   $2("#progress").style.setProperty("--p", fraction * 100 + "%");
   $2("#pct").textContent = pct + "%";
   $2("#chapter").textContent = tocItem?.label?.trim() || "";
-  $2("#loc").textContent = isFixed && section ? `Page ${section.current + 1} of ${section.total}` : pageItem ? `Page ${pageItem.label}` : location ? `Location ${location.current + 1} of ${location.total}` : "";
+  $2("#loc").textContent = isFixed && section ? `Page ${section.current + 1} of ${section.total}` : pageItem ? `Page ${pageItem.label}` : location2 ? `Location ${location2.current + 1} of ${location2.total}` : "";
   if (tocItem?.href) markTOC(tocItem.href);
   if (current) {
     current.cfi = detail.cfi;
     current.fraction = fraction;
+    if (tocItem?.label) current.chapter = tocItem.label.trim();
+    if (ready) hcProgress(current);
+    if (section) curSection = section.current;
+    if (ready && !current.done && atBookEnd(detail)) {
+      markFinished(current);
+      toast(`You finished \u201C${current.title}\u201D. It\u2019s now in Books Read.`);
+    }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => savePosition(), 800);
   }
@@ -7573,6 +8129,74 @@ function savePosition() {
   current.lastOpened = Date.now();
   persist(current);
 }
+function atBookEnd(detail) {
+  if (!view) return false;
+  const r3 = view.renderer;
+  if (isFixed) {
+    const { current: i3 = 0, total = 1 } = detail.section || {};
+    return i3 >= total - 1 || eff().spread === "spread" && i3 >= total - 2;
+  }
+  if (adjacentSection(1) != null) return false;
+  if (eff().flow === "scrolled") return r3.end >= r3.viewSize - 4;
+  return r3.atEnd || (detail.fraction ?? 0) >= 0.995;
+}
+function adjacentSection(dir, from = curSection) {
+  const secs = view?.book.sections || [];
+  for (let i3 = from + dir; i3 >= 0 && i3 < secs.length; i3 += dir)
+    if (secs[i3]?.linear !== "no") return i3;
+  return null;
+}
+function flattenTOC(toc) {
+  const out = [];
+  const walk = (items) => {
+    for (const it2 of items) {
+      const index = view.resolveNavigation(it2.href)?.index;
+      if (index != null && it2.label?.trim()) out.push({ label: it2.label.trim(), index });
+      if (it2.subitems?.length) walk(it2.subitems);
+    }
+  };
+  try {
+    walk(toc);
+  } catch {
+  }
+  return out;
+}
+function chapterName(index) {
+  const own = chapterIndex.find((c3) => c3.index === index);
+  if (own) return own.label;
+  const before = chapterIndex.filter((c3) => c3.index < index).at(-1);
+  return before ? `${before.label} (continued)` : "";
+}
+function updateChapterNav() {
+  const top = $2("#chap-prev"), bottom = $2("#chap-next");
+  const on = view && !isFixed && eff().flow === "scrolled";
+  if (!on) {
+    top.hidden = bottom.hidden = true;
+    return;
+  }
+  const r3 = view.renderer;
+  const atTop = r3.start <= 4, atBottom = r3.end >= r3.viewSize - 4;
+  const p3 = adjacentSection(-1), n3 = adjacentSection(1);
+  top.hidden = !(atTop && p3 != null);
+  if (!top.hidden) {
+    const name = chapterName(p3);
+    top.querySelector("span").textContent = name ? "Previous chapter:" : "Previous chapter";
+    top.querySelector("b").textContent = name;
+    top.dataset.index = p3;
+  }
+  bottom.hidden = !atBottom;
+  if (atBottom) {
+    const name = n3 != null ? chapterName(n3) : "";
+    bottom.querySelector("span").textContent = n3 == null ? "End of book" : name ? "Next chapter:" : "Next chapter";
+    bottom.querySelector("b").textContent = n3 == null ? "Back to library" : name;
+    bottom.dataset.index = n3 ?? "";
+  }
+}
+for (const id of ["#chap-prev", "#chap-next"]) $2(id).addEventListener("click", () => {
+  const i3 = $2(id).dataset.index;
+  if (i3 === "") return closeReader();
+  view?.renderer.goTo({ index: +i3 }).catch(console.error);
+});
 var next = () => view?.goRight();
 var prev = () => view?.goLeft();
 $2("#go-prev").addEventListener("click", prev);
@@ -7686,10 +8310,8 @@ $2("#search-results").addEventListener("click", (e3) => {
   if (matchMedia("(max-width: 900px)").matches) closePanels();
 });
 function openPanel(name) {
-  if (name === "settings") {
-    $2("#drawer").hidden = true;
-    $2("#settings").hidden = !$2("#settings").hidden;
-  } else {
+  if (name === "settings") return openSettings("book");
+  {
     $2("#settings").hidden = true;
     const d3 = $2("#drawer");
     if (!d3.hidden && d3.dataset.tab === name) {
@@ -7712,7 +8334,8 @@ function syncButtons() {
   const d3 = $2("#drawer");
   $2("#btn-toc").setAttribute("aria-pressed", !d3.hidden && d3.dataset.tab === "toc");
   $2("#btn-search").setAttribute("aria-pressed", !d3.hidden && d3.dataset.tab === "search");
-  $2("#btn-settings").setAttribute("aria-pressed", !$2("#settings").hidden);
+  $2("#btn-settings").setAttribute("aria-pressed", !$2("#settings").hidden && panelMode === "book");
+  $2("#home-settings").setAttribute("aria-expanded", !$2("#settings").hidden && panelMode === "global");
   $2("#scrim").hidden = d3.hidden && $2("#settings").hidden;
 }
 $2("#btn-toc").addEventListener("click", () => openPanel("toc"));
@@ -7731,11 +8354,23 @@ $2("#full").addEventListener("click", async () => {
   }
 });
 var THEMES = {
-  paper: { bg: "#ffffff", ink: "#1b1d1f", link: "#1d5f8a" },
-  sepia: { bg: "#f3e9d2", ink: "#4a3a28", link: "#8a4b14" },
-  mist: { bg: "#e4ebe8", ink: "#1d2a27", link: "#1d5f6a" },
-  night: { bg: "#15181c", ink: "#cfccc4", link: "#8fc1e3" }
+  paper: { group: "Light", name: "Paper", bg: "#ffffff", ink: "#1b1d1f", muted: "#6b7075", line: "#e3e5e6", panel: "#fafafa", link: "#1d5f8a", fixed: "#d9dcdc", sel: "#bcd7ec" },
+  linen: { group: "Light", name: "Linen", bg: "#f7f5ef", ink: "#2b2a27", muted: "#75716a", line: "#e4e0d6", panel: "#fbfaf6", link: "#2a5d84", fixed: "#dcd9d0", sel: "#cfe0ee" },
+  sepia: { group: "Sepia", name: "Sepia", bg: "#f3e9d2", ink: "#4a3a28", muted: "#86725a", line: "#e2d5b8", panel: "#f8f0dd", link: "#8a4b14", fixed: "#ddd2b8", sel: "#e3cc98" },
+  parchment: { group: "Sepia", name: "Parchment", bg: "#e6d3ad", ink: "#3b2c1a", muted: "#76603f", line: "#d4bf95", panel: "#ecdcbb", link: "#7d3f0c", fixed: "#cdb98f", sel: "#d6b878" },
+  mist: { group: "Grey", name: "Mist", bg: "#e3e5e6", ink: "#1f2427", muted: "#5b6267", line: "#cdd1d3", panel: "#eceeef", link: "#1f5878", fixed: "#c9cdcf", sel: "#bcd0dd" },
+  slate: { group: "Grey", name: "Slate", bg: "#3a3f45", ink: "#e4e2dd", muted: "#aeb2b6", line: "#4c5258", panel: "#42484e", link: "#9cc7e6", fixed: "#2c3035", sel: "#56708a", dark: true },
+  night: { group: "Dark", name: "Night", bg: "#15181c", ink: "#cfccc4", muted: "#8a8d90", line: "#2a2f35", panel: "#1c2025", link: "#8fc1e3", fixed: "#0d0f11", sel: "#3b5f7a", dark: true },
+  black: { group: "Dark", name: "Black", bg: "#000000", ink: "#bdbab2", muted: "#808284", line: "#222426", panel: "#111214", link: "#86b7d9", fixed: "#000000", sel: "#34526a", dark: true }
 };
+var themeOf = (s3) => THEMES[s3.theme] || THEMES.paper;
+{
+  const st2 = document.createElement("style");
+  st2.textContent = Object.entries(THEMES).map(([id, t3]) => `.rt[data-theme=${id}]{--rbg:${t3.bg};--rink:${t3.ink};--rmuted:${t3.muted};--rline:${t3.line};--rpanel:${t3.panel};--rfix:${t3.fixed};color-scheme:${t3.dark ? "dark" : "light"}}`).join("\n");
+  document.head.append(st2);
+  const groups = [...new Set(Object.values(THEMES).map((t3) => t3.group))];
+  $2("#theme-grid").innerHTML = groups.map((g3) => `<div class="tgroup" role="group" aria-label="${g3} themes"><span>${g3}</span>${Object.entries(THEMES).filter(([, t3]) => t3.group === g3).map(([id, t3]) => `<button data-set="theme" data-val="${id}" aria-label="${g3} theme: ${t3.name}"><i style="background:${t3.bg};color:${t3.ink}">Aa</i><small>${t3.name}</small></button>`).join("")}</div>`).join("");
+}
 var FONTS = {
   original: null,
   literata: "'Literata', Georgia, serif",
@@ -7746,11 +8381,11 @@ var BOOK_FONTS = globalThis.SHELF_CONFIG?.bookFonts ?? "https://fonts.googleapis
 var MARGINS = { small: "3%", medium: "6%", large: "10%" };
 var WIDTHS = { narrow: "560px", medium: "720px", wide: "1000px" };
 var bookCSS = (s3) => {
-  const t3 = THEMES[s3.theme], f3 = FONTS[s3.font];
+  const t3 = themeOf(s3), f3 = FONTS[s3.font];
   return `
     @import url('${BOOK_FONTS}');
     @namespace epub "http://www.idpf.org/2007/ops";
-    html { color-scheme: ${s3.theme === "night" ? "dark" : "light"};
+    html { color-scheme: ${t3.dark ? "dark" : "light"};
         color: ${t3.ink} !important; background: ${t3.bg} !important;
         font-size: ${s3.size}% !important; }
     body { color: inherit !important; background: transparent !important;
@@ -7766,28 +8401,57 @@ var bookCSS = (s3) => {
     [align="left"] { text-align: left; } [align="right"] { text-align: right; }
     [align="center"] { text-align: center; }
     pre { white-space: pre-wrap !important; }
+    ${s3.flow === "scrolled" ? "body { padding-top: 84px !important; padding-bottom: 120px !important; }" : ""}
     img, svg { max-width: 100%; }
-    ${s3.theme === "night" ? "img { filter: brightness(.85); }" : ""}
+    ${t3.dark ? "img { filter: brightness(.85); }" : ""}
     aside[epub|type~="endnote"], aside[epub|type~="footnote"],
     aside[epub|type~="note"], aside[epub|type~="rearnote"] { display: none; }
-    ::selection { background: ${s3.theme === "night" ? "#3b5f7a" : "#bcd7ec"}; }
+    ::selection { background: ${t3.sel}; }
     `;
 };
-function applySettings() {
-  const s3 = settings;
-  const r3 = $2("#reader");
-  r3.dataset.theme = s3.theme;
-  r3.dataset.dim = s3.theme === "night" && s3.dimPages;
-  for (const el of document.querySelectorAll("#settings [data-set]")) {
-    const key = el.dataset.set;
-    if (el.type === "checkbox") el.checked = !!s3[key];
-    else if (el.type === "range") {
-      el.value = s3[key];
-      const out = $2(`#settings output[for="${el.id}"]`);
-      if (out) out.textContent = key === "size" ? s3.size + "%" : (+s3.spacing).toFixed(1);
-    } else if (el.dataset.val != null)
-      el.setAttribute("aria-pressed", String(s3[key]) === el.dataset.val);
+var eff = () => ({ ...settings, ...current?.settings || {} });
+var panelMode = "global";
+var panelValues = () => panelMode === "global" ? settings : eff();
+function openSettings(mode, anchor) {
+  const p3 = $2("#settings");
+  if (!p3.hidden && panelMode === mode) return closePanels();
+  panelMode = mode;
+  $2("#drawer").hidden = true;
+  p3.dataset.mode = mode === "global" ? "global" : isFixed ? "fixed" : "flow";
+  $2("#s-title").textContent = mode === "global" ? "Reader settings" : "Settings for this book";
+  p3.style.top = p3.style.right = "";
+  p3.hidden = false;
+  if (anchor) {
+    const r3 = anchor.getBoundingClientRect();
+    p3.style.top = r3.bottom + 8 + "px";
+    p3.style.right = Math.max(8, Math.min(innerWidth - r3.right, innerWidth - p3.offsetWidth - 8)) + "px";
   }
+  applySettings();
+  syncButtons();
+}
+function applySettings() {
+  const s3 = eff();
+  const t3 = themeOf(s3);
+  const r3 = $2("#reader");
+  r3.dataset.theme = THEMES[s3.theme] ? s3.theme : "paper";
+  r3.dataset.dim = !!(t3.dark && s3.dimPages);
+  r3.dataset.flow = s3.flow;
+  const pv = panelValues();
+  const panel = $2("#settings");
+  panel.dataset.theme = THEMES[pv.theme] ? pv.theme : "paper";
+  for (const el of panel.querySelectorAll("[data-set]")) {
+    const key = el.dataset.set;
+    if (el.type === "checkbox") el.checked = !!pv[key];
+    else if (el.type === "range") {
+      el.value = pv[key];
+      const out = panel.querySelector(`output[for="${el.id}"]`);
+      if (out) out.textContent = key === "size" ? pv.size + "%" : (+pv.spacing).toFixed(1);
+    } else if (el.dataset.val != null)
+      el.setAttribute("aria-pressed", String(pv[key]) === el.dataset.val);
+  }
+  const own = current?.settings ? Object.keys(current.settings).length : 0;
+  $2("#s-book-note").textContent = own ? `This book has its own settings (${own} ${own === 1 ? "change" : "changes"} from your reader settings).` : "Using your reader settings. Anything you change here is saved for this book only.";
+  $2("#s-book-actions").hidden = !own;
   if (!view?.renderer) return;
   const rn = view.renderer;
   if (isFixed) {
@@ -7800,33 +8464,547 @@ function applySettings() {
     rn.setAttribute("max-inline-size", WIDTHS[s3.width]);
     rn.setAttribute("max-column-count", s3.columns === "one" ? 1 : 2);
   }
+  setTimeout(updateChapterNav, 300);
+}
+function reopenIfSpreadChanged(before) {
+  if (!current || !currentFile || !isFixed || eff().spread === before) return;
+  const rec = current;
+  rec.cfi = view?.lastLocation?.cfi ?? rec.cfi;
+  openBook(currentFile, rec).then(() => openSettings("book"));
+}
+function setValue(key, val) {
+  const before = eff().spread;
+  if (panelMode === "global") {
+    settings[key] = val;
+    saveSettings();
+  } else if (current) {
+    const own = { ...current.settings || {} };
+    if (settings[key] === val) delete own[key];
+    else own[key] = val;
+    current.settings = Object.keys(own).length ? own : null;
+    persist(current);
+  }
+  applySettings();
+  reopenIfSpreadChanged(before);
 }
 $2("#settings").addEventListener("click", (e3) => {
   const b3 = e3.target.closest("button[data-set]");
-  if (!b3) return;
-  const key = b3.dataset.set;
-  if (settings[key] === b3.dataset.val) return;
-  settings[key] = b3.dataset.val;
-  saveSettings();
-  applySettings();
-  if (key === "spread" && current && currentFile) {
-    const rec = current;
-    rec.cfi = view?.lastLocation?.cfi ?? rec.cfi;
-    openBook(currentFile, rec).then(() => openPanel("settings"));
-  }
+  if (b3 && String(panelValues()[b3.dataset.set]) !== b3.dataset.val) setValue(b3.dataset.set, b3.dataset.val);
 });
 $2("#settings").addEventListener("input", (e3) => {
   const el = e3.target.closest("[data-set]");
-  if (!el) return;
-  settings[el.dataset.set] = el.type === "checkbox" ? el.checked : +el.value;
-  saveSettings();
-  applySettings();
+  if (el) setValue(el.dataset.set, el.type === "checkbox" ? el.checked : +el.value);
 });
 $2("#reset-settings").addEventListener("click", () => {
   settings = { ...defaults };
   saveSettings();
   applySettings();
+  toast("Reader settings are back to their defaults.");
 });
+$2("#s-make-global").addEventListener("click", () => {
+  if (!current?.settings) return;
+  Object.assign(settings, current.settings);
+  saveSettings();
+  current.settings = null;
+  persist(current);
+  applySettings();
+  toast("Saved as your reader settings for all books.");
+});
+$2("#s-use-global").addEventListener("click", () => {
+  if (!current) return;
+  const before = eff().spread;
+  current.settings = null;
+  persist(current);
+  applySettings();
+  toast("Reverted to your global settings.");
+  reopenIfSpreadChanged(before);
+});
+$2("#home-settings").addEventListener("click", (e3) => openSettings("global", e3.currentTarget));
+document.addEventListener("click", (e3) => {
+  if (panelMode !== "global" || $2("#settings").hidden) return;
+  const path = e3.composedPath();
+  if (!path.includes($2("#settings")) && !path.includes($2("#home-settings"))) closePanels();
+});
+addEventListener("keydown", (e3) => {
+  if (e3.key === "Escape" && !$2("#settings").hidden) closePanels();
+});
+var HC = {
+  clientId: globalThis.SHELF_CONFIG?.hardcover?.clientId,
+  api: "https://api.hardcover.app/v1/graphql",
+  issuer: "https://api.hardcover.app",
+  authorize: "https://hardcover.app/oauth2/authorize",
+  token: "https://api.hardcover.app/oauth2/token",
+  revoke: "https://api.hardcover.app/oauth2/revoke",
+  scope: "read:me read:catalog read:library write:library",
+  key: "shelf-hardcover"
+};
+var READING = 2;
+var READ = 3;
+var hcAuth = null;
+try {
+  hcAuth = JSON.parse(localStorage.getItem(HC.key) || "null");
+} catch {
+}
+var hcSave = () => {
+  try {
+    hcAuth ? localStorage.setItem(HC.key, JSON.stringify(hcAuth)) : localStorage.removeItem(HC.key);
+  } catch {
+  }
+};
+var hcAvailable = () => !!HC.clientId && location.protocol === "https:" || !!HC.clientId && location.hostname === "localhost";
+var hcConnected = () => !!hcAuth?.refresh;
+var redirectURI = () => location.origin + location.pathname;
+var today = () => {
+  const d3 = /* @__PURE__ */ new Date();
+  return `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}-${String(d3.getDate()).padStart(2, "0")}`;
+};
+var b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+var randomString = (n3) => b64url(crypto.getRandomValues(new Uint8Array(n3)));
+async function tokenRequest(params) {
+  const res = await fetch(HC.token, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: HC.clientId, ...params })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e3 = new Error(data.error_description || data.error || `Sign-in failed (${res.status})`);
+    e3.code = data.error;
+    throw e3;
+  }
+  return data;
+}
+async function storeTokens(data) {
+  hcAuth = {
+    ...hcAuth || {},
+    access: data.access_token,
+    refresh: data.refresh_token,
+    expires: Date.now() + (data.expires_in || 604800) * 1e3
+  };
+  hcSave();
+}
+async function hcConnectRedirect() {
+  const verifier = randomString(48), state = randomString(16);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  try {
+    localStorage.setItem("shelf-hc-pkce", JSON.stringify({ verifier, state }));
+  } catch {
+  }
+  location.href = HC.authorize + "?" + new URLSearchParams({
+    response_type: "code",
+    client_id: HC.clientId,
+    redirect_uri: redirectURI(),
+    scope: HC.scope,
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256"
+  });
+}
+async function hcHandleCallback() {
+  const q2 = new URLSearchParams(location.search);
+  if (!q2.has("code") && !q2.has("error")) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem("shelf-hc-pkce") || "{}");
+    localStorage.removeItem("shelf-hc-pkce");
+  } catch {
+  }
+  if (q2.get("error")) return toast(`Hardcover sign-in was cancelled or failed: ${q2.get("error_description") || q2.get("error")}`, true);
+  if (!saved.state || q2.get("state") !== saved.state) return toast("Hardcover sign-in didn\u2019t match this browser. Please try connecting again.", true);
+  if (q2.get("iss") && q2.get("iss") !== HC.issuer) return toast("Hardcover sign-in failed: the response came from the wrong place.", true);
+  try {
+    await storeTokens(await tokenRequest({
+      grant_type: "authorization_code",
+      code: q2.get("code"),
+      redirect_uri: redirectURI(),
+      code_verifier: saved.verifier
+    }));
+    await hcLoadMe();
+    toast(`Connected to Hardcover as @${hcAuth.username}.`);
+  } catch (e3) {
+    console.error(e3);
+    hcAuth = null;
+    hcSave();
+    toast(`Couldn\u2019t connect to Hardcover: ${e3.message}`, true);
+  }
+  renderHardcoverSettings();
+}
+var deviceCancel = null;
+async function hcConnectCode() {
+  const box = $2("#hc-code");
+  box.hidden = false;
+  $2("#hc-code-msg").textContent = "Getting a sign-in code\u2026";
+  $2("#hc-code-value").textContent = "";
+  $2("#hc-code-link").hidden = true;
+  try {
+    const disc = await (await fetch(HC.issuer + "/.well-known/oauth-authorization-server")).json();
+    if (!disc.device_authorization_endpoint) throw new Error("Hardcover didn\u2019t offer sign-in codes");
+    const res = await fetch(disc.device_authorization_endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: HC.clientId, scope: HC.scope })
+    });
+    const d3 = await res.json();
+    if (!res.ok) throw new Error(d3.error_description || d3.error || "No code was issued");
+    $2("#hc-code-value").textContent = d3.user_code;
+    const link = $2("#hc-code-link");
+    link.href = d3.verification_uri_complete || d3.verification_uri;
+    link.textContent = "Open " + (d3.verification_uri || "hardcover.app/link").replace(/^https?:\/\//, "");
+    link.hidden = false;
+    $2("#hc-code-msg").textContent = "Enter this code on Hardcover, then come back here. This page will connect on its own.";
+    let interval = (d3.interval || 5) * 1e3, cancelled = false;
+    deviceCancel = () => {
+      cancelled = true;
+    };
+    const until = Date.now() + (d3.expires_in || 900) * 1e3;
+    while (!cancelled && Date.now() < until) {
+      await new Promise((r3) => setTimeout(r3, interval));
+      if (cancelled) return;
+      try {
+        await storeTokens(await tokenRequest({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: d3.device_code }));
+        await hcLoadMe();
+        box.hidden = true;
+        toast(`Connected to Hardcover as @${hcAuth.username}.`);
+        return renderHardcoverSettings();
+      } catch (e3) {
+        if (e3.code === "authorization_pending") continue;
+        if (e3.code === "slow_down") {
+          interval += 5e3;
+          continue;
+        }
+        throw e3;
+      }
+    }
+    if (!cancelled) $2("#hc-code-msg").textContent = "That code expired. Close this and try again.";
+  } catch (e3) {
+    console.error(e3);
+    $2("#hc-code-msg").textContent = `Couldn\u2019t sign in with a code: ${e3.message}. In Hardcover\u2019s developer settings for this app, \u201CDevice Authorization Grant\u201D must be turned on.`;
+  }
+}
+var refreshing = null;
+async function hcAccessToken() {
+  if (!hcConnected()) throw new Error("Not connected to Hardcover");
+  if (hcAuth.access && Date.now() < hcAuth.expires - 6e4) return hcAuth.access;
+  refreshing ??= tokenRequest({ grant_type: "refresh_token", refresh_token: hcAuth.refresh }).then(storeTokens).catch((e3) => {
+    if (/invalid_grant|revoked|expired/i.test(e3.code || e3.message)) {
+      hcAuth = null;
+      hcSave();
+      renderHardcoverSettings();
+      toast("Your Hardcover sign-in expired. Reconnect it in Reader settings.", true);
+    }
+    throw e3;
+  }).finally(() => {
+    refreshing = null;
+  });
+  await refreshing;
+  return hcAuth.access;
+}
+async function gql(query, variables = {}, retry = true) {
+  const res = await fetch(HC.api, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + await hcAccessToken() },
+    body: JSON.stringify({ query, variables })
+  });
+  if (res.status === 401 && retry) {
+    hcAuth.expires = 0;
+    return gql(query, variables, false);
+  }
+  if (res.status === 429) throw new Error("Hardcover is busy (rate limit). It will try again later.");
+  const data = await res.json().catch(() => ({}));
+  if (data.errors?.length) throw new Error(data.errors.map((e3) => e3.message).join("; "));
+  if (!res.ok) throw new Error(`Hardcover returned ${res.status}`);
+  return data.data;
+}
+async function hcLoadMe() {
+  const d3 = await gql("query { me { id username } }");
+  const me2 = Array.isArray(d3.me) ? d3.me[0] : d3.me;
+  hcAuth.userId = me2?.id;
+  hcAuth.username = me2?.username;
+  hcSave();
+}
+async function hcDisconnect() {
+  const refresh = hcAuth?.refresh;
+  hcAuth = null;
+  hcSave();
+  renderHardcoverSettings();
+  toast("Disconnected from Hardcover.");
+  if (refresh) fetch(HC.revoke, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: HC.clientId, token: refresh })
+  }).catch(() => {
+  });
+}
+var isbnOf = (book, meta) => {
+  const bits = [meta?.identifier, ...meta?.altIdentifier || [], book?.mobi?.headers?.exth?.isbn, book?.headers?.exth?.isbn].flat().map((x3) => typeof x3 === "object" ? x3?.value : x3).filter(Boolean).map(String);
+  for (const s3 of bits) {
+    const digits = s3.replace(/[^0-9Xx]/g, "");
+    if (/^97[89]\d{10}$/.test(digits)) return digits;
+  }
+  for (const s3 of bits) {
+    const digits = s3.replace(/[^0-9Xx]/g, "");
+    if (/isbn/i.test(s3) && /^\d{9}[\dXx]$/.test(digits)) return digits.toUpperCase();
+  }
+  return null;
+};
+async function hcFindByISBN(isbn) {
+  const d3 = await gql(`query($i: String!) { editions(where: { _or: [{ isbn_13: { _eq: $i } }, { isbn_10: { _eq: $i } }] }, limit: 1) {
+        id pages book_id book { title release_year pages cached_contributors } } }`, { i: isbn });
+  const e3 = d3.editions?.[0];
+  let people = e3?.book?.cached_contributors;
+  if (typeof people === "string") try {
+    people = JSON.parse(people);
+  } catch {
+    people = [];
+  }
+  return e3 && {
+    bookId: e3.book_id,
+    editionId: e3.id,
+    pages: e3.pages || e3.book?.pages,
+    title: e3.book?.title,
+    author: (people || []).map((c3) => c3.author?.name || c3.name).filter(Boolean).slice(0, 2).join(", "),
+    year: e3.book?.release_year
+  };
+}
+async function hcSearch(q2) {
+  const d3 = await gql('query($q: String!) { search(query: $q, query_type: "Book", per_page: 8, page: 1) { results } }', { q: q2 });
+  let r3 = d3.search?.results;
+  if (typeof r3 === "string") try {
+    r3 = JSON.parse(r3);
+  } catch {
+  }
+  return (r3?.hits || []).map((h3) => h3.document || h3).map((doc) => ({
+    bookId: +doc.id,
+    editionId: null,
+    pages: doc.pages || null,
+    title: doc.title,
+    author: (doc.author_names || doc.contributions?.map((c3) => c3.author?.name) || []).slice(0, 2).join(", "),
+    year: doc.release_year || null
+  })).filter((b3) => b3.bookId);
+}
+var hcQueues = /* @__PURE__ */ new Map();
+function hcQueue(rec, event) {
+  if (!hcConnected() || !rec?.hc?.bookId || !hcAvailable()) return;
+  const run = () => hcSync(rec, event).then(() => {
+    rec.hc.lastSync = Date.now();
+    rec.hc.lastError = null;
+  }).catch((e3) => {
+    console.error(e3);
+    rec.hc.lastError = e3.message;
+  }).finally(() => persist(rec));
+  const p3 = (hcQueues.get(rec.id) || Promise.resolve()).then(run);
+  hcQueues.set(rec.id, p3);
+  return p3;
+}
+async function hcUserBook(bookId) {
+  const d3 = await gql(
+    `query($u: Int!, $b: Int!) { user_books(where: { user_id: { _eq: $u }, book_id: { _eq: $b } }, limit: 1) {
+        id status_id user_book_reads(order_by: { id: desc }, limit: 1) { id progress_pages started_at finished_at edition_id } } }`,
+    { u: hcAuth.userId, b: bookId }
+  );
+  return d3.user_books?.[0] || null;
+}
+async function hcSync(rec, event) {
+  if (!hcAuth.userId) await hcLoadMe();
+  const h3 = rec.hc;
+  const status = event === "finished" ? READ : READING;
+  const pages = h3.pages || null;
+  const progress = pages ? Math.max(1, Math.min(pages, Math.round((event === "finished" ? 1 : rec.fraction || 0) * pages))) : null;
+  let ub = await hcUserBook(h3.bookId);
+  if (!ub) {
+    const d3 = await gql(
+      `mutation($o: UserBookCreateInput!) { insert_user_book(object: $o) { id error } }`,
+      { o: { book_id: h3.bookId, status_id: status, ...h3.editionId ? { edition_id: h3.editionId } : {} } }
+    );
+    if (d3.insert_user_book?.error) throw new Error(d3.insert_user_book.error);
+    ub = await hcUserBook(h3.bookId);
+  } else if (ub.status_id !== status) {
+    const d3 = await gql(
+      `mutation($id: Int!, $o: UserBookUpdateInput!) { update_user_book(id: $id, object: $o) { id error } }`,
+      { id: ub.id, o: { status_id: status } }
+    );
+    if (d3.update_user_book?.error) throw new Error(d3.update_user_book.error);
+    ub = await hcUserBook(h3.bookId);
+  }
+  if (!ub) throw new Error("Hardcover didn\u2019t create the library entry");
+  const r3 = ub.user_book_reads?.[0];
+  const edition = r3?.edition_id ?? h3.editionId ?? null;
+  if (r3 && !r3.finished_at) {
+    const d3 = await gql(
+      `mutation($id: Int!, $o: DatesReadInput!) { update_user_book_read(id: $id, object: $o) { id error } }`,
+      { id: r3.id, o: {
+        started_at: r3.started_at || today(),
+        finished_at: event === "finished" ? today() : null,
+        progress_pages: progress ?? r3.progress_pages ?? null,
+        edition_id: edition
+      } }
+    );
+    if (d3.update_user_book_read?.error) throw new Error(d3.update_user_book_read.error);
+  } else if (!r3 || event === "start" || event === "finished") {
+    if (r3?.finished_at && event === "finished") return;
+    const d3 = await gql(
+      `mutation($id: Int!, $o: DatesReadInput!) { insert_user_book_read(user_book_id: $id, user_book_read: $o) { id error } }`,
+      { id: ub.id, o: {
+        started_at: today(),
+        finished_at: event === "finished" ? today() : null,
+        progress_pages: progress,
+        edition_id: edition
+      } }
+    );
+    if (d3.insert_user_book_read?.error) throw new Error(d3.insert_user_book_read.error);
+  }
+}
+async function hcOnOpen(rec, book) {
+  if (!hcConnected() || !hcAvailable()) return;
+  if (!rec.hc?.bookId) {
+    if (rec.hcTried) return;
+    rec.hcTried = true;
+    const isbn = isbnOf(book, book.metadata);
+    try {
+      const found = isbn && await hcFindByISBN(isbn);
+      if (found) {
+        rec.hc = found;
+        toast(`Linked \u201C${rec.title}\u201D to Hardcover.`);
+      } else {
+        persist(rec);
+        return toast(`Couldn\u2019t match \u201C${rec.title}\u201D on Hardcover automatically. Use its \u22EF menu \u2192 Hardcover to pick it.`);
+      }
+    } catch (e3) {
+      console.error(e3);
+      return;
+    }
+  }
+  if (!rec.done) hcQueue(rec, "start");
+}
+var hcLastPush = 0;
+function hcProgress(rec, force) {
+  if (!rec?.hc?.bookId || rec.done || !hcConnected()) return;
+  if (!force && Date.now() - hcLastPush < 5 * 6e4) return;
+  hcLastPush = Date.now();
+  hcQueue(rec, "progress");
+}
+function renderHardcoverSettings() {
+  const box = $2("#hc-settings");
+  if (!box) return;
+  if (!hcAvailable()) {
+    box.innerHTML = '<p class="hc-note">Hardcover sync works in your eBookshelf app at <b>bobbertrossman.github.io/eBookshelf</b>, not in this preview.</p>';
+    return;
+  }
+  box.innerHTML = hcConnected() ? `<p class="hc-note">Connected as <b>@${esc(hcAuth.username || "you")}</b>. Books on Deck are marked Currently Reading, your progress is sent now and then, and finished books are marked Read.</p>
+           <div class="hc-row"><button id="hc-sync-all">Sync all now</button><button id="hc-disconnect">Disconnect</button></div>` : `<p class="hc-note">Mark books Currently Reading and Read on Hardcover as you read here.</p>
+           <div class="hc-row"><button id="hc-connect" class="primary">Connect Hardcover</button><button id="hc-connect-code">Use a sign-in code</button></div>`;
+}
+$2("#settings").addEventListener("click", async (e3) => {
+  const id = e3.target.closest("button")?.id;
+  if (id === "hc-connect") hcConnectRedirect();
+  if (id === "hc-connect-code") hcConnectCode();
+  if (id === "hc-disconnect") hcDisconnect();
+  if (id === "hc-sync-all") {
+    const books = (await allBooks()).filter((b3) => b3.hc?.bookId && (b3.lastOpened || b3.done));
+    if (!books.length) return toast("No books are linked to Hardcover yet.");
+    toast(`Syncing ${books.length} ${books.length === 1 ? "book" : "books"} to Hardcover\u2026`);
+    for (const b3 of books) await hcQueue(b3, b3.done ? "finished" : "progress");
+    const failed = books.filter((b3) => b3.hc.lastError);
+    toast(failed.length ? `Synced with ${failed.length} problem(s): ${failed[0].hc.lastError}` : "Hardcover is up to date.", failed.length > 0);
+  }
+});
+$2("#hc-code-close").addEventListener("click", () => {
+  deviceCancel?.();
+  $2("#hc-code").hidden = true;
+});
+var hcDialogRec = null;
+async function openHardcoverDialog(id) {
+  const rec = await store.get(id) || memoryBooks.get(id);
+  if (!rec) return;
+  hcDialogRec = rec;
+  const d3 = $2("#hc-dialog");
+  $2("#hc-d-book").textContent = rec.title;
+  d3.hidden = false;
+  renderHardcoverDialog();
+  if (hcAvailable() && hcConnected() && !rec.hc?.bookId) {
+    $2("#hc-q").value = [rec.title, rec.author?.split(",")[0]].filter(Boolean).join(" ");
+    hcRunSearch();
+  }
+}
+function renderHardcoverDialog() {
+  const rec = hcDialogRec, h3 = rec?.hc;
+  const ok = hcAvailable() && hcConnected();
+  $2("#hc-d-off").hidden = ok;
+  $2("#hc-d-off").textContent = hcAvailable() ? "Connect Hardcover in Reader settings first." : "Hardcover sync works in your eBookshelf app, not in this preview.";
+  $2("#hc-d-linked").hidden = !(ok && h3?.bookId);
+  $2("#hc-d-search").hidden = !ok;
+  if (ok && h3?.bookId) {
+    $2("#hc-d-match").textContent = [h3.title, h3.author, h3.year].filter(Boolean).join(" \xB7 ");
+    $2("#hc-d-status").textContent = h3.lastError ? `Last sync failed: ${h3.lastError}` : h3.lastSync ? `Last synced ${new Date(h3.lastSync).toLocaleString()}` : "Not synced yet";
+    $2("#hc-d-search-label").textContent = "Wrong book? Search for the right one:";
+  } else $2("#hc-d-search-label").textContent = "Find this book on Hardcover:";
+}
+async function hcRunSearch() {
+  const q2 = $2("#hc-q").value.trim();
+  const out = $2("#hc-results");
+  if (!q2) return;
+  out.innerHTML = '<li class="hc-msg">Searching\u2026</li>';
+  try {
+    const results = await hcSearch(q2);
+    out.innerHTML = results.length ? results.map((b3, i3) => `<li><button data-hc="${i3}">
+            <strong>${esc(b3.title)}</strong><span>${esc([b3.author, b3.year].filter(Boolean).join(" \xB7 "))}</span></button></li>`).join("") : '<li class="hc-msg">No matches. Try fewer words, or just the title.</li>';
+    out._results = results;
+  } catch (e3) {
+    out.innerHTML = `<li class="hc-msg">Search failed: ${esc(e3.message)}</li>`;
+  }
+}
+$2("#hc-search-form").addEventListener("submit", (e3) => {
+  e3.preventDefault();
+  hcRunSearch();
+});
+$2("#hc-results").addEventListener("click", async (e3) => {
+  const i3 = e3.target.closest("[data-hc]")?.dataset.hc;
+  if (i3 == null || !hcDialogRec) return;
+  const pick2 = $2("#hc-results")._results[i3];
+  const rec = hcDialogRec;
+  rec.hc = { ...pick2 };
+  if (!rec.hc.pages) try {
+    const d3 = await gql("query($b: Int!) { books_by_pk(id: $b) { pages } }", { b: pick2.bookId });
+    rec.hc.pages = d3.books_by_pk?.pages || null;
+  } catch {
+  }
+  if (current?.id === rec.id) current.hc = rec.hc;
+  await persist(rec);
+  $2("#hc-results").innerHTML = "";
+  renderHardcoverDialog();
+  toast(`Linked to \u201C${pick2.title}\u201D on Hardcover.`);
+  if (rec.lastOpened || rec.done) {
+    await hcQueue(rec, rec.done ? "finished" : "start");
+    renderHardcoverDialog();
+  }
+});
+$2("#hc-d-sync").addEventListener("click", async () => {
+  const rec = hcDialogRec;
+  if (!rec?.hc) return;
+  $2("#hc-d-status").textContent = "Syncing\u2026";
+  await hcQueue(rec, rec.done ? "finished" : rec.lastOpened ? "progress" : "start");
+  renderHardcoverDialog();
+});
+$2("#hc-d-unlink").addEventListener("click", async () => {
+  const rec = hcDialogRec;
+  if (!rec) return;
+  rec.hc = null;
+  rec.hcTried = true;
+  if (current?.id === rec.id) current.hc = null;
+  await persist(rec);
+  renderHardcoverDialog();
+  toast("Unlinked. Nothing was changed on Hardcover.");
+});
+$2("#hc-d-close").addEventListener("click", () => {
+  $2("#hc-dialog").hidden = true;
+  hcDialogRec = null;
+});
+$2("#hc-dialog").addEventListener("click", (e3) => {
+  if (e3.target.id === "hc-dialog") $2("#hc-d-close").click();
+});
+hcHandleCallback();
+renderHardcoverSettings();
 var toastTimer;
 function toast(msg, isError) {
   const t3 = $2("#toast");
@@ -7848,6 +9026,7 @@ try {
 }
 applySettings();
 renderLibrary();
+if (location.hash === "#library") showView("libview");
 </script>
 </body>
 </html>
