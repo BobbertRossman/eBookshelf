@@ -2,7 +2,7 @@
   "name": "eBookshelf",
   "short_name": "eBookshelf",
   "description": "Read EPUB, MOBI, AZW3, PDF, CBZ and FB2 books, online or off.",
-  "start_url": "./",
+  "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

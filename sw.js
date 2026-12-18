@@ -1,6 +1,6 @@
 // eBookshelf offline support. The app files are saved on install; pdf.js character
 // maps (only needed for some Asian-language PDFs) are saved the first time they're used.
-const VERSION = 'df3c6d1916'
+const VERSION = '9b3303743e'
 const CACHE = `shelf-${VERSION}`
 const CORE = [
     "./",
@@ -20,6 +20,7 @@ const CORE = [
     "icon-maskable-512.png",
     "index.html",
     "manifest.webmanifest",
+    "pdfjs/build/pdf.min.js",
     "pdfjs/build/pdf.min.mjs",
     "pdfjs/build/pdf.worker.min.mjs",
     "pdfjs/standard_fonts/FoxitDingbats.pfb",
@@ -55,7 +56,9 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
     const req = event.request
-    if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
+    // only eBookshelf's own files; never Calibre-Web pages or downloads on the same server
+    if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return
+    if (req.headers.has('authorization') || new URL(req.url).pathname.includes('/opds')) return
     event.respondWith((async () => {
         const cache = await caches.open(CACHE)
         // the page itself: always ask GitHub for the latest (skipping the browser's

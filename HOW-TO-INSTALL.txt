@@ -71,3 +71,52 @@ UPDATING
   then commit and push (or Commit > Push in GitHub Desktop). The app on your
   phone updates the next time you open it while online. You may need to
   close and reopen it.
+
+
+OPTIONAL: YOUR CALIBRE-WEB AUTOMATED LIBRARY (OVER TAILSCALE)
+=============================================================
+
+Browsers only let eBookshelf talk to Calibre-Web if both are served from the
+same address. Tailscale can do that: it serves Calibre-Web and a copy of this
+folder side by side, at your server's private https://...ts.net address.
+
+You need: Tailscale installed on the computer that runs Calibre-Web Automated
+(not just on your phone), and shell access to that computer.
+
+1. Turn on HTTPS in Tailscale
+   In the Tailscale admin console, open DNS. Make sure MagicDNS is on,
+   then under HTTPS Certificates click Enable HTTPS.
+
+2. Put this folder on the server
+   Copy everything in this folder to the server, for example to
+   /srv/ebookshelf  (index.html should end up at /srv/ebookshelf/index.html).
+
+3. Serve both with Tailscale (on the server)
+     sudo tailscale serve --bg --set-path=/ http://127.0.0.1:8083
+     sudo tailscale serve --bg --set-path=/ebookshelf /srv/ebookshelf
+     tailscale serve status
+   8083 is Calibre-Web's usual port; use yours if it's different. If you
+   already serve Calibre-Web with Tailscale, skip the first line.
+   The status command shows your address, like
+     https://yourserver.your-tailnet.ts.net
+
+4. Open eBookshelf from there
+     https://yourserver.your-tailnet.ts.net/ebookshelf/index.html
+   On your iPhone (with Tailscale connected): open it in Safari, then
+   Share > Add to Home Screen. It still works offline once opened.
+
+5. Connect
+   Gear button > Calibre library. The server address is filled in for you.
+   Enter your Calibre-Web username and password, then Save and test.
+   Then use "Browse Calibre" on the home screen: Read opens a book right
+   away, Add saves it to your eBookshelf library.
+
+Good to know
+  - This copy is a separate installation from the GitHub one, with its own
+    shelf. Use whichever one you like; they don't share books.
+  - Hardcover sync works here too, after you add these two addresses as
+    redirect URIs in your Hardcover app settings:
+      https://yourserver.your-tailnet.ts.net/ebookshelf/
+      https://yourserver.your-tailnet.ts.net/ebookshelf/index.html
+  - To update this copy, replace the files in /srv/ebookshelf.
+  - Your Calibre-Web password is stored only on the device you enter it on.

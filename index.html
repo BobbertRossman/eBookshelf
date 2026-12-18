@@ -17,6 +17,7 @@
 <script>
 window.SHELF_CONFIG = {
   pdfjs: new URL('pdfjs/', location.href).href,
+  pdfjsMain: 'build/pdf.min.js',
   bookFonts: new URL('fonts/fonts.css', location.href).href,
   hardcover: { clientId: 'b5cd555d-3ffa-48fd-904c-b1cf62956827' },
 }
@@ -125,6 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .see-all-link{border:0;background:none;color:var(--cloth);font:600 15px var(--ui);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 :root[data-theme=dark] .see-all-link,:root[data-menu-dark=true] .see-all-link{color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-menu-dark=false]) .see-all-link{color:var(--ink)}}
+.sec-links{display:flex;gap:6px 16px;flex-wrap:wrap}
 .strip-wrap{position:relative}
 #lib-strip{list-style:none;margin:0;padding:4px 2px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 5 * 24px) / 6);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
 #lib-strip>li{scroll-snap-align:start}
@@ -157,6 +159,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stack i{display:block;width:var(--w);height:var(--h);border-radius:3px 3px 1px 1px;background:var(--c);box-shadow:inset -4px 0 0 rgb(0 0 0/.12)}
 .stack i:nth-child(5){transform:rotate(9deg);transform-origin:bottom left}
 .drop h2{font:600 28px/1.15 var(--serif);margin:0 0 8px}
+.drop-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn-outline{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn-outline:hover{border-color:var(--muted)}
 .drop p{color:var(--muted);margin:0 auto 22px;max-width:46ch}
 .formats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px;padding:0;list-style:none}
 .formats li{font-size:13px;font-weight:600;padding:4px 10px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
@@ -201,7 +206,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <section class="sec" id="lib" aria-labelledby="lib-h">
       <div class="sec-head">
         <h2 id="lib-h"><button class="sec-link" data-libview>Library<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></h2>
-        <button class="see-all-link" data-libview id="see-all"></button>
+        <div class="sec-links"><button class="see-all-link" id="cal-open" data-calibre hidden>Browse Calibre</button><button class="see-all-link" data-libview id="see-all"></button></div>
       </div>
       <div class="strip-wrap">
         <button class="strip-nav" id="strip-prev" aria-label="Scroll library left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -222,7 +227,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
       <h2><span class="mouse">Drop books anywhere on this page</span><span class="touch">Add your first book</span></h2>
       <p><span class="mouse">Or choose them from your computer. Pick one to start reading, or several to fill your library.</span><span class="touch">Pick EPUB, Kindle, PDF or comic files from Files or iCloud Drive. Choose one to start reading, or several to fill your library.</span></p>
-      <button class="btn btn-primary" data-pick>Choose files</button>
+      <div class="drop-actions"><button class="btn btn-primary" data-pick>Choose files</button><button class="btn btn-outline" id="cal-open-empty" data-calibre hidden>Browse your Calibre library</button></div>
       <ul class="formats"><li>EPUB</li><li>MOBI</li><li>AZW</li><li>AZW3</li><li>PDF</li><li>CBZ</li><li>FB2</li></ul>
     </div>
     <p class="fineprint">DRM free books only. Books are stored locally. Rendering by <a href="https://github.com/johnfactotum/foliate-js">foliate-js</a> and <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>.</p>
@@ -258,6 +263,45 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <ol id="shelf"></ol>
     <p class="hint" id="lib-none" hidden></p>
+  </div>
+</main>
+
+<!-- ================= CALIBRE LIBRARY ================= -->
+<style>
+#calibre{min-height:100%;display:flex;flex-direction:column}
+#cal-search-form{display:flex;gap:8px;flex:1 1 260px;max-width:520px}
+#cal-q{flex:1;min-height:44px;font:16px var(--ui);padding:0 12px;border:0;border-radius:8px;background:rgb(255 255 255/.92);color:#15222a}
+#cal-search-form button{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#d2b48c;color:#2a1f12;font-weight:600}
+#cal-trail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 16px;font-size:15px;color:var(--muted)}
+#cal-trail button{border:0;background:none;padding:6px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#cal-trail [aria-current]{color:var(--ink);font-weight:600}
+#cal-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 24px}
+.cal-nav{grid-column:1/-1}
+.cal-nav button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:left;font:600 16px var(--serif)}
+.cal-nav button:hover{border-color:var(--muted)}
+.cal-nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cal-nav+.cal-nav{margin-top:-18px}
+.cal-pub .cover img{position:absolute;inset:0;z-index:1;opacity:0}
+.cal-pub .cover.has-img img{opacity:1}
+.cal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.cal-actions button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.cal-actions .primary{background:var(--cloth);border-color:var(--cloth);color:var(--cloth-ink)}
+.cal-actions small{font-size:13px;color:var(--muted)}
+#cal-status-line{color:var(--muted);margin:8px 0}
+#cal-more{margin-top:24px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+@media (max-width:480px){#cal-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}}
+</style>
+<main id="calibre" hidden>
+  <header class="lv-band"><div class="lv-band-in">
+    <button class="lv-back" id="cal-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>eBookshelf</button>
+    <h1>Calibre</h1>
+    <form id="cal-search-form" role="search"><input id="cal-q" type="search" placeholder="Search your Calibre library" aria-label="Search your Calibre library" autocomplete="off"><button>Search</button></form>
+  </div></header>
+  <div class="lv-body">
+    <nav id="cal-trail" aria-label="Where you are"></nav>
+    <ol id="cal-items"></ol>
+    <p id="cal-status-line" aria-live="polite"></p>
+    <button id="cal-more" hidden>Load more</button>
   </div>
 </main>
 <div id="book-menu" role="menu" hidden></div>
@@ -306,6 +350,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .where{display:flex;gap:12px;justify-content:center;overflow:hidden;white-space:nowrap}
 #chapter{overflow:hidden;text-overflow:ellipsis;color:var(--rink)}
 #pct{font-variant-numeric:tabular-nums;font-weight:600;color:var(--rink)}
+#reader[data-autohide=true] .foot{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--rbg);transition:transform .25s,opacity .25s}
+#reader[data-autohide=true] .foot.hide{transform:translateY(100%);opacity:0;pointer-events:none}
 @media (max-width:600px){#loc{display:none}#reader[data-fixed=true] #loc{display:inline}#reader[data-fixed=true] #chapter{display:none}}
 </style>
 <section id="reader" class="rt" hidden data-theme="paper">
@@ -401,9 +447,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .hc-row button,.hc-row a{min-height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--rline);background:var(--rbg);color:var(--rink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none}
 .hc-row .primary,.hc-row a{background:var(--ribbon);border-color:var(--ribbon);color:#fff}
+.cal-field{display:grid;gap:4px;margin-top:10px;font-size:13px;color:var(--rmuted)}
+.cal-field input{min-height:42px;font:16px var(--ui);padding:0 10px;border:1px solid var(--rline);border-radius:6px;background:var(--rbg);color:var(--rink)}
 #hc-code{margin-top:12px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--rink) 6%,transparent);font-size:14px}
 #hc-code p{margin:0}
 #hc-code-value{font:700 28px/1.2 var(--ui);letter-spacing:.12em;margin:8px 0!important}
+.s-hint{margin:4px 0 0;font-size:13px;color:var(--rmuted)}
+.seg button:disabled{opacity:.4;cursor:default}
 #reset-settings{margin-top:16px;border:0;background:none;color:var(--rmuted);text-decoration:underline;padding:8px 0;font-size:14px}
 </style>
 <div id="settings" class="rt" hidden role="dialog" aria-labelledby="s-title" data-theme="paper" data-mode="global">
@@ -418,6 +468,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div id="menu-theme-grid" class="theme-grid"></div>
   </div>
   <div class="row"><span><span class="global-only">In Book Theme</span><span class="book-only">Theme</span></span><div id="theme-grid" class="theme-grid"></div></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="s-autohide" data-set="autoHideBar"> Auto-hide the bottom bar</label><p class="s-hint">Tap the middle of the page (or move the mouse to the bottom) to show it again.</p></div>
   <div class="flow-only">
     <h4 class="s-group global-only">Books (EPUB, Kindle, FB2)</h4>
     <div class="row"><span>Typeface</span>
@@ -426,7 +477,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="row"><label for="s-size">Text size <output for="s-size">100%</output></label><input class="rng" id="s-size" type="range" min="70" max="200" step="5" data-set="size"></div>
     <div class="row"><label for="s-spacing">Line spacing <output for="s-spacing">1.5</output></label><input class="rng" id="s-spacing" type="range" min="1" max="2.4" step="0.1" data-set="spacing"></div>
     <div class="row"><span>Layout</span><div class="seg"><button data-set="flow" data-val="paginated">Pages</button><button data-set="flow" data-val="scrolled">Scroll</button></div></div>
-    <div class="row"><span>Columns on wide screens</span><div class="seg"><button data-set="columns" data-val="auto">Two</button><button data-set="columns" data-val="one">One</button></div></div>
+    <div class="row"><span>Columns on wide screens</span><div class="seg" id="cols-seg"><button data-set="columns" data-val="auto">Two</button><button data-set="columns" data-val="one">One</button></div><p class="s-hint" id="cols-note" hidden>Scroll will be locked to one column.</p></div>
     <div class="row"><span>Line width</span><div class="seg"><button data-set="width" data-val="narrow">Narrow</button><button data-set="width" data-val="medium">Medium</button><button data-set="width" data-val="wide">Wide</button></div></div>
     <div class="row"><span>Margins</span><div class="seg"><button data-set="margin" data-val="small">Small</button><button data-set="margin" data-val="medium">Medium</button><button data-set="margin" data-val="large">Large</button></div></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s-justify" data-set="justify"> Justify and hyphenate</label></div>
@@ -437,6 +488,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="row"><span>Page fit</span><div class="seg"><button data-set="zoom" data-val="fit-page">Whole page</button><button data-set="zoom" data-val="fit-width">Width</button></div></div>
     <div class="row"><label class="chk"><input type="checkbox" id="s-dim" data-set="dimPages"> Darken pages in dark themes (Slate, Night, Black)</label></div>
   </div>
+  <h4 class="s-group global-only">Calibre library</h4>
+  <div id="cal-settings" class="global-only"></div>
   <h4 class="s-group global-only">Hardcover</h4>
   <div id="hc-settings" class="global-only"></div>
   <div id="hc-code" class="global-only" hidden>
@@ -2070,12 +2123,12 @@ var init_epub = __esm({
     getAttributes = (...xs) => (el) => el ? Object.fromEntries(xs.map((x3) => [camel(x3), el.getAttribute(x3)])) : null;
     getElementText = (el) => normalizeWhitespace(el?.textContent);
     childGetter = (doc, ns) => {
-      const useNS = doc.lookupNamespaceURI(null) === ns || doc.lookupPrefix(ns);
-      const f3 = useNS ? (el, name) => (el2) => el2.namespaceURI === ns && el2.localName === name : (el, name) => (el2) => el2.localName === name;
+      const useNS2 = doc.lookupNamespaceURI(null) === ns || doc.lookupPrefix(ns);
+      const f3 = useNS2 ? (el, name) => (el2) => el2.namespaceURI === ns && el2.localName === name : (el, name) => (el2) => el2.localName === name;
       return {
         $: (el, name) => [...el.children].find(f3(el, name)),
         $$: (el, name) => [...el.children].filter(f3(el, name)),
-        $$$: useNS ? (el, name) => [...el.getElementsByTagNameNS(ns, name)] : (el, name) => [...el.getElementsByTagName(name)]
+        $$$: useNS2 ? (el, name) => [...el.getElementsByTagNameNS(ns, name)] : (el, name) => [...el.getElementsByTagName(name)]
       };
     };
     resolveURL = (url, relativeTo) => {
@@ -3209,7 +3262,7 @@ body:not(.notesBodyType) > .title, body:not(.notesBodyType) > .epigraph {
       const converter = new FB2Converter(doc);
       const $3 = (x3) => doc.querySelector(x3);
       const $$ = (x3) => [...doc.querySelectorAll(x3)];
-      const getPerson = (el) => {
+      const getPerson2 = (el) => {
         const nick = getElementText2(el.querySelector("nickname"));
         if (nick) return nick;
         const first = getElementText2(el.querySelector("first-name"));
@@ -3225,9 +3278,9 @@ body:not(.notesBodyType) > .title, body:not(.notesBodyType) > .epigraph {
         title: getElementText2($3("title-info book-title")),
         identifier: getElementText2($3("document-info id")),
         language: getElementText2($3("title-info lang")),
-        author: $$("title-info author").map(getPerson),
-        translator: $$("title-info translator").map(getPerson),
-        contributor: $$("document-info author").map(getPerson).concat($$("document-info program-used").map(getElementText2)).map((x3) => Object.assign(
+        author: $$("title-info author").map(getPerson2),
+        translator: $$("title-info translator").map(getPerson2),
+        contributor: $$("document-info author").map(getPerson2).concat($$("document-info program-used").map(getElementText2)).map((x3) => Object.assign(
           typeof x3 === "string" ? { name: x3 } : x3,
           { role: "bkp" }
         )),
@@ -3336,7 +3389,7 @@ var init_pdf = __esm({
       if (pdfjsLib) return;
       pdfjsLib = await import(
         /* @vite-ignore */
-        pdfjsPath("build/pdf.min.mjs")
+        pdfjsPath(globalThis.SHELF_CONFIG?.pdfjsMain ?? "build/pdf.min.mjs")
       );
       const workerCode = await fetchText(pdfjsPath("build/pdf.worker.min.mjs"));
       pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
@@ -7497,6 +7550,251 @@ var View2 = class extends HTMLElement {
 };
 customElements.define("foliate-view", View2);
 
+// foliate/opds.js
+var NS4 = {
+  ATOM: "http://www.w3.org/2005/Atom",
+  OPDS: "http://opds-spec.org/2010/catalog",
+  THR: "http://purl.org/syndication/thread/1.0",
+  DC: "http://purl.org/dc/elements/1.1/",
+  DCTERMS: "http://purl.org/dc/terms/"
+};
+var MIME4 = {
+  ATOM: "application/atom+xml",
+  OPDS2: "application/opds+json"
+};
+var REL = {
+  ACQ: "http://opds-spec.org/acquisition",
+  FACET: "http://opds-spec.org/facet",
+  GROUP: "http://opds-spec.org/group",
+  COVER: [
+    "http://opds-spec.org/image",
+    "http://opds-spec.org/cover",
+    // ManyBooks legacy, not in spec
+    "x-stanza-cover-image"
+    // Lexcycle Stanza legacy
+  ],
+  THUMBNAIL: [
+    "http://opds-spec.org/image/thumbnail",
+    "http://opds-spec.org/thumbnail",
+    // ManyBooks legacy, not in spec
+    "x-stanza-cover-image-thumbnail"
+    // Lexcycle Stanza legacy
+  ]
+};
+var SYMBOL = {
+  SUMMARY: /* @__PURE__ */ Symbol("summary"),
+  CONTENT: /* @__PURE__ */ Symbol("content")
+};
+var FACET_GROUP = /* @__PURE__ */ Symbol("facetGroup");
+var groupByArray = (arr, f3) => {
+  const map = /* @__PURE__ */ new Map();
+  if (arr) for (const el of arr) {
+    const keys = f3(el);
+    for (const key of [keys].flat()) {
+      const group = map.get(key);
+      if (group) group.push(el);
+      else map.set(key, [el]);
+    }
+  }
+  return map;
+};
+var parseMediaType = (str) => {
+  if (!str) return null;
+  const [mediaType, ...ps] = str.split(/ *; */);
+  return {
+    mediaType: mediaType.toLowerCase(),
+    parameters: Object.fromEntries(ps.map((p3) => {
+      const [name, val] = p3.split("=");
+      return [name.toLowerCase(), val?.replace(/(^"|"$)/g, "")];
+    }))
+  };
+};
+var isOPDSCatalog = (str) => {
+  const parsed = parseMediaType(str);
+  if (!parsed) return false;
+  const { mediaType, parameters } = parsed;
+  if (mediaType === MIME4.OPDS2) return true;
+  return mediaType === MIME4.ATOM && parameters.profile?.toLowerCase() === "opds-catalog";
+};
+var useNS = (doc, ns) => doc.lookupNamespaceURI(null) === ns || doc.lookupPrefix(ns) ? ns : null;
+var filterNS = (ns) => ns ? (name) => (el) => el.namespaceURI === ns && el.localName === name : (name) => (el) => el.localName === name;
+var getContent = (el) => {
+  if (!el) return;
+  const type = el.getAttribute("type") ?? "text";
+  const value = type === "xhtml" ? el.innerHTML : type === "html" ? el.textContent.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&") : el.textContent;
+  return { value, type };
+};
+var getTextContent = (el) => {
+  const content = getContent(el);
+  if (content?.type === "text") return content?.value;
+};
+var getSummary = (a3, b3) => getTextContent(a3) ?? getTextContent(b3);
+var getPrice = (link) => {
+  const price = link.getElementsByTagNameNS(NS4.OPDS, "price")[0];
+  return price ? {
+    currency: price.getAttribute("currencycode"),
+    value: price.textContent
+  } : null;
+};
+var getIndirectAcquisition = (el) => {
+  const ia = el.getElementsByTagNameNS(NS4.OPDS, "indirectAcquisition")[0];
+  if (!ia) return [];
+  return [{ type: ia.getAttribute("type") }, ...getIndirectAcquisition(ia)];
+};
+var getLink = (link) => {
+  const obj = {
+    rel: link.getAttribute("rel")?.split(/ +/),
+    href: link.getAttribute("href"),
+    type: link.getAttribute("type"),
+    title: link.getAttribute("title"),
+    properties: {
+      price: getPrice(link),
+      indirectAcquisition: getIndirectAcquisition(link),
+      numberOfItems: link.getAttributeNS(NS4.THR, "count")
+    },
+    [FACET_GROUP]: link.getAttributeNS(NS4.OPDS, "facetGroup")
+  };
+  if (link.getAttributeNS(NS4.OPDS, "activeFacet") === "true")
+    obj.rel = [obj.rel ?? []].flat().concat("self");
+  return obj;
+};
+var getPerson = (person) => {
+  const NS5 = person.namespaceURI;
+  const uri = person.getElementsByTagNameNS(NS5, "uri")[0]?.textContent;
+  return {
+    name: person.getElementsByTagNameNS(NS5, "name")[0]?.textContent ?? "",
+    links: uri ? [{ href: uri }] : []
+  };
+};
+var getPublication = (entry) => {
+  const filter3 = filterNS(useNS(entry.ownerDocument, NS4.ATOM));
+  const children = Array.from(entry.children);
+  const filterDCEL = filterNS(NS4.DC);
+  const filterDCTERMS = filterNS(NS4.DCTERMS);
+  const filterDC = (x3) => {
+    const a3 = filterDCEL(x3), b3 = filterDCTERMS(x3);
+    return (y3) => a3(y3) || b3(y3);
+  };
+  const links = children.filter(filter3("link")).map(getLink);
+  const linksByRel = groupByArray(links, (link) => link.rel);
+  return {
+    metadata: {
+      title: children.find(filter3("title"))?.textContent ?? "",
+      author: children.filter(filter3("author")).map(getPerson),
+      contributor: children.filter(filter3("contributor")).map(getPerson),
+      publisher: children.find(filterDC("publisher"))?.textContent,
+      published: (children.find(filterDCTERMS("issued")) ?? children.find(filterDC("date")))?.textContent,
+      language: children.find(filterDC("language"))?.textContent,
+      identifier: children.find(filterDC("identifier"))?.textContent,
+      subject: children.filter(filter3("category")).map((category) => ({
+        name: category.getAttribute("label"),
+        code: category.getAttribute("term"),
+        scheme: category.getAttribute("scheme")
+      })),
+      rights: children.find(filter3("rights"))?.textContent ?? "",
+      [SYMBOL.CONTENT]: getContent(children.find(filter3("content")) ?? children.find(filter3("summary")))
+    },
+    links,
+    images: REL.COVER.concat(REL.THUMBNAIL).map((R2) => linksByRel.get(R2)?.[0]).filter((x3) => x3)
+  };
+};
+var getFeed = (doc) => {
+  const ns = useNS(doc, NS4.ATOM);
+  const filter3 = filterNS(ns);
+  const children = Array.from(doc.documentElement.children);
+  const entries = children.filter(filter3("entry"));
+  const links = children.filter(filter3("link")).map(getLink);
+  const linksByRel = groupByArray(links, (link) => link.rel);
+  const groupedItems = /* @__PURE__ */ new Map([[null, []]]);
+  const groupLinkMap = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const children2 = Array.from(entry.children);
+    const links2 = children2.filter(filter3("link")).map(getLink);
+    const linksByRel2 = groupByArray(links2, (link) => link.rel);
+    const isPub = [...linksByRel2.keys()].some((rel) => rel?.startsWith(REL.ACQ) || rel === "preview");
+    const groupLinks = linksByRel2.get(REL.GROUP) ?? linksByRel2.get("collection");
+    const groupLink = groupLinks?.length ? groupLinks.find((link) => groupedItems.has(link.href)) ?? groupLinks[0] : null;
+    if (groupLink && !groupLinkMap.has(groupLink.href))
+      groupLinkMap.set(groupLink.href, groupLink);
+    const item = isPub ? getPublication(entry) : Object.assign(links2.find((link) => isOPDSCatalog(link.type)) ?? links2[0] ?? {}, {
+      title: children2.find(filter3("title"))?.textContent,
+      [SYMBOL.SUMMARY]: getSummary(
+        children2.find(filter3("summary")),
+        children2.find(filter3("content"))
+      )
+    });
+    const arr = groupedItems.get(groupLink?.href ?? null);
+    if (arr) arr.push(item);
+    else groupedItems.set(groupLink.href, [item]);
+  }
+  const [items, ...groups] = Array.from(groupedItems, ([key, items2]) => {
+    const itemsKey = items2[0]?.metadata ? "publications" : "navigation";
+    if (key == null) return { [itemsKey]: items2 };
+    const link = groupLinkMap.get(key);
+    return {
+      metadata: {
+        title: link.title,
+        numberOfItems: link.properties.numberOfItems
+      },
+      links: [{ rel: "self", href: link.href, type: link.type }],
+      [itemsKey]: items2
+    };
+  });
+  return {
+    metadata: {
+      title: children.find(filter3("title"))?.textContent,
+      subtitle: children.find(filter3("subtitle"))?.textContent
+    },
+    links,
+    ...items,
+    groups,
+    facets: Array.from(
+      groupByArray(linksByRel.get(REL.FACET) ?? [], (link) => link[FACET_GROUP]),
+      ([facet, links2]) => ({ metadata: { title: facet }, links: links2 })
+    )
+  };
+};
+var getOpenSearch = (doc) => {
+  const defaultNS = doc.documentElement.namespaceURI;
+  const filter3 = filterNS(defaultNS);
+  const children = Array.from(doc.documentElement.children);
+  const $$urls = children.filter(filter3("Url"));
+  const $url = $$urls.find((url) => isOPDSCatalog(url.getAttribute("type"))) ?? $$urls[0];
+  if (!$url) throw new Error("document must contain at least one Url element");
+  const regex = /{(?:([^}]+?):)?(.+?)(\?)?}/g;
+  const defaultMap = /* @__PURE__ */ new Map([
+    ["count", "100"],
+    ["startIndex", $url.getAttribute("indexOffset") ?? "0"],
+    ["startPage", $url.getAttribute("pageOffset") ?? "0"],
+    ["language", "*"],
+    ["inputEncoding", "UTF-8"],
+    ["outputEncoding", "UTF-8"]
+  ]);
+  const template2 = $url.getAttribute("template");
+  return {
+    metadata: {
+      title: (children.find(filter3("LongName")) ?? children.find(filter3("ShortName")))?.textContent,
+      description: children.find(filter3("Description"))?.textContent
+    },
+    search: (map) => template2.replace(regex, (_2, prefix, param) => {
+      const namespace = prefix ? $url.lookupNamespaceURI(prefix) : null;
+      const ns = namespace === defaultNS ? null : namespace;
+      const val = map.get(ns)?.get(param);
+      return encodeURIComponent(val ? val : !ns ? defaultMap.get(param) ?? "" : "");
+    }),
+    params: Array.from(template2.matchAll(regex), ([, prefix, param, optional]) => {
+      const namespace = prefix ? $url.lookupNamespaceURI(prefix) : null;
+      const ns = namespace === defaultNS ? null : namespace;
+      return {
+        ns,
+        name: param,
+        required: !optional,
+        value: ns && ns !== defaultNS ? "" : defaultMap.get(param) ?? ""
+      };
+    })
+  };
+};
+
 // src/app.js
 var $2 = (s3) => document.querySelector(s3);
 var esc = (s3) => String(s3 ?? "").replace(/[&<>"']/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c3]);
@@ -7616,7 +7914,8 @@ var defaults = {
   zoom: "fit-page",
   dimPages: true,
   spread: "single",
-  menuTheme: "auto"
+  menuTheme: "auto",
+  autoHideBar: false
 };
 var settings = { ...defaults };
 try {
@@ -7952,7 +8251,11 @@ var openLibView = () => {
   else showLibFromHash();
 };
 function showLibFromHash() {
-  const want = location.hash === "#library" ? "libview" : "library";
+  const want = location.hash === "#library" ? "libview" : location.hash === "#calibre" ? "calibre" : "library";
+  if (want === "calibre" && !calTrail.length && calReady()) {
+    calTrail = [{ title: "Library", url: calRoot() }];
+    calLoad(calRoot());
+  }
   if (!$2("#reader").hidden) {
     homeView = want;
     return;
@@ -8032,19 +8335,18 @@ async function findExisting(file) {
     return parts.slice(0, -2).join(":") === file.name && +parts.at(-2) === file.size;
   }) || null;
 }
-async function addFiles(files) {
+async function addFiles(files, { open = true, extra = {} } = {}) {
   if (!files.length) return;
-  if (files.length === 1) return openFile(files[0]);
+  if (files.length === 1 && open) return openFile(files[0], extra);
   let added = 0, skipped = 0, failed = [];
   for (const [i3, file] of files.entries()) {
     busy(`Adding books\u2026 ${i3 + 1} of ${files.length}`);
     const id = idOf(file);
     const existing = await findExisting(file);
     if (existing) {
-      if (existing.hasFile === false || !await bytes.get(FILES, existing.id)) {
-        await saveBookFile(existing, file);
-        await persist(existing);
-      }
+      Object.assign(existing, extra);
+      if (existing.hasFile === false || !await bytes.get(FILES, existing.id)) await saveBookFile(existing, file);
+      await persist(existing);
       skipped++;
       continue;
     }
@@ -8059,7 +8361,8 @@ async function addFiles(files) {
         added: Date.now(),
         title: lang(meta.title) || file.name.replace(/\.[^.]+$/, ""),
         author: contributor(meta.author),
-        finishedAt: []
+        finishedAt: [],
+        ...extra
       };
       try {
         await saveCover(rec, await book.getCover?.());
@@ -8082,9 +8385,10 @@ async function addFiles(files) {
   if (failed.length) parts.push(`Couldn\u2019t open: ${failed.join(", ")} (unsupported, damaged or DRM-protected).`);
   toast(parts.join(" "), failed.length > 0 && !added);
 }
-async function openFile(file) {
+async function openFile(file, extra = {}) {
   const rec = await findExisting(file);
-  openBook(file, rec || { id: idOf(file), name: file.name, format: formatOf(file.name), added: Date.now(), finishedAt: [] }, !rec);
+  if (rec) Object.assign(rec, extra);
+  openBook(file, rec || { id: idOf(file), name: file.name, format: formatOf(file.name), added: Date.now(), finishedAt: [], ...extra }, !rec);
 }
 var view;
 var current;
@@ -8141,6 +8445,7 @@ async function openBook(file, rec, isNew = false) {
       updateChapterNav();
     });
     view.renderer.addEventListener("scroll", () => {
+      if (settle) scheduleSettle();
       if (!navFrame) navFrame = requestAnimationFrame(() => {
         navFrame = 0;
         updateChapterNav();
@@ -8209,6 +8514,7 @@ var showView = (name) => {
   if (name !== "reader") homeView = name;
   $2("#library").hidden = name !== "library";
   $2("#libview").hidden = name !== "libview";
+  $2("#calibre").hidden = name !== "calibre";
   $2("#reader").hidden = name !== "reader";
 };
 function onLoad({ detail: { doc } }) {
@@ -8216,9 +8522,67 @@ function onLoad({ detail: { doc } }) {
   doc.addEventListener("touchstart", onTouchStart, { passive: true });
   doc.addEventListener("touchmove", onTouchMove, { passive: true });
   doc.addEventListener("touchend", onTouchEnd, { passive: true });
+  doc.addEventListener("click", (e3) => {
+    if (!barOn() || e3.target.closest?.("a, button, input, select, textarea")) return;
+    if (doc.getSelection()?.toString()) return;
+    toggleBar();
+  });
+  doc.addEventListener("mousemove", (e3) => {
+    if (!barOn()) return;
+    const fe2 = doc.defaultView?.frameElement;
+    const y3 = fe2 ? fe2.getBoundingClientRect().top + e3.clientY : e3.clientY;
+    if ($2("#stage").getBoundingClientRect().bottom - y3 < 90) showBar();
+  });
 }
+var barTimer = 0;
+var barHeld = false;
+var barOn = () => view && eff().autoHideBar;
+function showBar(ms = 3e3) {
+  $2(".foot").classList.remove("hide");
+  clearTimeout(barTimer);
+  if (barOn()) barTimer = setTimeout(hideBar, ms);
+}
+function hideBar() {
+  if (!barOn() || barHeld || !$2("#settings").hidden || !$2("#drawer").hidden) return showBar();
+  $2(".foot").classList.add("hide");
+}
+function toggleBar() {
+  $2(".foot").classList.contains("hide") ? showBar() : hideBar();
+}
+$2(".foot").addEventListener("pointerenter", () => {
+  barHeld = true;
+  clearTimeout(barTimer);
+});
+$2(".foot").addEventListener("pointerleave", () => {
+  barHeld = false;
+  showBar();
+});
+$2(".foot").addEventListener("focusin", () => {
+  barHeld = true;
+  clearTimeout(barTimer);
+});
+$2(".foot").addEventListener("focusout", () => {
+  barHeld = false;
+  showBar();
+});
+$2("#stage").addEventListener("mousemove", (e3) => {
+  if (barOn() && $2("#stage").getBoundingClientRect().bottom - e3.clientY < 90) showBar();
+});
 var touch = null;
+var settle = null;
+var settleTimer = 0;
 var PULL = 70;
+function scheduleSettle() {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    const r3 = view?.renderer;
+    if (!settle || !r3 || Date.now() > settle.until || curSection !== settle.index) {
+      settle = null;
+      return;
+    }
+    if (settle.end ? r3.end < r3.viewSize - 2 : r3.start > 2) r3.scrollToAnchor(settle.end ? 1 : 0);
+  }, 140);
+}
 var scrollMode = () => view && !isFixed && eff().flow === "scrolled";
 function onTouchStart(e3) {
   if (!view || e3.touches.length > 1) {
@@ -8230,13 +8594,14 @@ function onTouchStart(e3) {
     x: t3.screenX,
     y: t3.screenY,
     time: e3.timeStamp,
-    atTop: scrollMode() && r3.start <= 4,
-    atBottom: scrollMode() && r3.end >= r3.viewSize - 4
+    atTop: scrollMode() && r3.start <= 24,
+    atBottom: scrollMode() && r3.end >= r3.viewSize - 24
   };
 }
 function onTouchMove(e3) {
   if (!touch) return;
   const dy = e3.changedTouches[0].screenY - touch.y;
+  if (Math.abs(dy) > 8) settle = null;
   $2("#chap-next").classList.toggle("pull", touch.atBottom && dy < -PULL / 2 && !$2("#chap-next").hidden);
   $2("#chap-prev").classList.toggle("pull", touch.atTop && dy > PULL / 2 && !$2("#chap-prev").hidden);
 }
@@ -8253,12 +8618,16 @@ function onTouchEnd(e3) {
   if (Math.abs(dy) < Math.abs(dx) * 1.5) return;
   if (scrollMode()) {
     const r3 = view.renderer;
-    if (st2.atBottom && dy < -PULL && r3.end >= r3.viewSize - 4) {
+    const land = (index, end) => r3.goTo({ index, anchor: () => end ? 1 : 0 }).then(() => {
+      settle = { index, end, until: Date.now() + 1500 };
+      scheduleSettle();
+    }).catch(console.error);
+    if (st2.atBottom && dy < -PULL && r3.end >= r3.viewSize - 24) {
       const n3 = adjacentSection(1);
-      if (n3 != null) r3.goTo({ index: n3 }).catch(console.error);
-    } else if (st2.atTop && dy > PULL && r3.start <= 4) {
+      if (n3 != null) land(n3, false);
+    } else if (st2.atTop && dy > PULL && r3.start <= 24) {
       const p3 = adjacentSection(-1);
-      if (p3 != null) r3.goTo({ index: p3, anchor: () => 1 }).catch(console.error);
+      if (p3 != null) land(p3, true);
     }
     return;
   }
@@ -8628,6 +8997,15 @@ function applySettings() {
       if (out) out.textContent = key === "size" ? pv.size + "%" : (+pv.spacing).toFixed(1);
     } else if (el.dataset.val != null)
       el.setAttribute("aria-pressed", String(pv[key]) === el.dataset.val);
+  }
+  const scrollLocked = pv.flow === "scrolled";
+  $2("#cols-note").hidden = !scrollLocked;
+  for (const btn of $2("#cols-seg").children) btn.disabled = scrollLocked;
+  r3.dataset.autohide = !!s3.autoHideBar;
+  if (s3.autoHideBar) showBar();
+  else {
+    clearTimeout(barTimer);
+    $2(".foot").classList.remove("hide");
   }
   const own = current?.settings ? Object.keys(current.settings).length : 0;
   $2("#s-book-note").textContent = own ? `This book has its own settings (${own} ${own === 1 ? "change" : "changes"} from your reader settings).` : "Using your reader settings. Anything you change here is saved for this book only.";
@@ -9187,6 +9565,243 @@ $2("#hc-dialog").addEventListener("click", (e3) => {
 });
 hcHandleCallback();
 renderHardcoverSettings();
+var CAL_KEY = "shelf-calibre";
+var cal = null;
+try {
+  cal = JSON.parse(localStorage.getItem(CAL_KEY) || "null");
+} catch {
+}
+var calSave = () => {
+  try {
+    cal ? localStorage.setItem(CAL_KEY, JSON.stringify(cal)) : localStorage.removeItem(CAL_KEY);
+  } catch {
+  }
+};
+var calReady = () => !!cal?.server;
+var calRoot = () => cal.server.replace(/\/+$/, "") + "/opds";
+var calHeaders = () => cal.user ? { Authorization: "Basic " + btoa(unescape(encodeURIComponent(`${cal.user}:${cal.pass || ""}`))) } : {};
+async function calFetch(url, as = "text") {
+  let res;
+  try {
+    res = await fetch(url, { headers: calHeaders(), credentials: "include" });
+  } catch {
+    const sameSite = new URL(url, location.href).origin === location.origin;
+    throw new Error(sameSite ? "Couldn\u2019t reach your Calibre library. Check that Tailscale is connected on this device." : `Couldn\u2019t reach ${new URL(url).host}. Check that Tailscale is connected. If it is, your browser is blocking it because eBookshelf is on a different address; open the copy of eBookshelf served from your Calibre server instead.`);
+  }
+  if (res.status === 401 || res.status === 403) throw new Error("Calibre-Web rejected the username or password.");
+  if (!res.ok) throw new Error(`Calibre-Web returned an error (${res.status}).`);
+  return as === "blob" ? res : res.text();
+}
+var parseXML2 = (text) => {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  if (doc.querySelector("parsererror")) throw new Error("That address didn\u2019t return a Calibre library (OPDS) feed.");
+  return doc;
+};
+function renderCalibreSettings() {
+  const box = $2("#cal-settings");
+  if (!box) return;
+  if (!globalThis.SHELF_CONFIG) {
+    box.innerHTML = '<p class="hc-note">The Calibre library connection works in your installed eBookshelf, not in this preview.</p>';
+    return;
+  }
+  const c3 = cal || {};
+  box.innerHTML = `
+        <p class="hc-note">Browse your Calibre-Web Automated library and add books here.</p>
+        <label class="cal-field">Server address<input id="cal-server" type="url" inputmode="url" autocomplete="url" placeholder="https://yourserver.tailnet.ts.net" value="${esc(c3.server || location.origin)}"></label>
+        <label class="cal-field">Username<input id="cal-user" autocomplete="username" value="${esc(c3.user || "")}"></label>
+        <label class="cal-field">Password<input id="cal-pass" type="password" autocomplete="current-password" value="${esc(c3.pass || "")}"></label>
+        <div class="hc-row"><button id="cal-save" class="primary">Save and test</button>${calReady() ? '<button id="cal-forget">Forget</button>' : ""}</div>
+        <p class="hc-note" id="cal-status" aria-live="polite"></p>`;
+}
+$2("#settings").addEventListener("click", async (e3) => {
+  const id = e3.target.closest("button")?.id;
+  if (id === "cal-forget") {
+    cal = null;
+    calSave();
+    renderCalibreSettings();
+    renderCalibreEntry();
+    toast("Calibre library forgotten on this device.");
+  }
+  if (id === "cal-save") {
+    const server = $2("#cal-server").value.trim().replace(/\/+$/, "").replace(/\/opds$/, "");
+    if (!/^https?:\/\//.test(server)) return $2("#cal-status").textContent = "Enter the full address, starting with https://";
+    cal = { server, user: $2("#cal-user").value.trim(), pass: $2("#cal-pass").value };
+    calSave();
+    $2("#cal-status").textContent = "Testing\u2026";
+    try {
+      const feed = getFeed(parseXML2(await calFetch(calRoot())));
+      $2("#cal-status").textContent = `Connected to \u201C${feed.metadata.title || "Calibre library"}\u201D.`;
+      renderCalibreEntry();
+    } catch (err) {
+      $2("#cal-status").textContent = err.message;
+    }
+  }
+});
+function renderCalibreEntry() {
+  $2("#cal-open").hidden = $2("#cal-open-empty").hidden = !calReady();
+}
+var calTrail = [];
+var calNext = null;
+var calSearchTemplate = null;
+var FORMAT_PREF = [
+  ["application/epub+zip", "epub"],
+  ["application/x-mobi8-ebook", "azw3"],
+  ["application/x-mobipocket-ebook", "mobi"],
+  ["application/pdf", "pdf"],
+  ["application/vnd.comicbook+zip", "cbz"],
+  ["application/x-cbz", "cbz"],
+  ["application/x-fictionbook+xml", "fb2"]
+];
+var bestAcquisition = (pub) => {
+  const acq = pub.links.filter((l4) => l4.rel?.startsWith?.(REL.ACQ) || [l4.rel].flat().some((r3) => r3?.startsWith(REL.ACQ)));
+  for (const [type, ext] of FORMAT_PREF) {
+    const l4 = acq.find((l5) => l5.type?.split(";")[0] === type);
+    if (l4) return { ...l4, ext };
+  }
+  const l3 = acq[0];
+  return l3 && { ...l3, ext: (l3.href.match(/\/(epub|azw3|mobi|pdf|cbz|fb2|kepub)\/?$/i)?.[1] || "epub").toLowerCase() };
+};
+async function openCalibre(url = calRoot(), title = "Library", push = true) {
+  if (!calReady()) {
+    openSettings("global", $2("#home-settings"));
+    return toast("Add your Calibre library in Reader settings first.");
+  }
+  if (url === calRoot()) calTrail = [];
+  if (push) calTrail.push({ title, url });
+  if (location.hash !== "#calibre") location.hash = "calibre";
+  await calLoad(url);
+}
+async function calLoad(url, append = false) {
+  const list = $2("#cal-items"), status = $2("#cal-status-line");
+  if (!append) {
+    list.innerHTML = "";
+    status.textContent = "Loading\u2026";
+  }
+  renderCalTrail();
+  try {
+    const doc = parseXML2(await calFetch(url));
+    const feed = getFeed(doc);
+    const abs = (href) => new URL(href, new URL(url, location.href)).href;
+    calNext = feed.links.find((l3) => [l3.rel].flat().includes("next"));
+    calNext = calNext ? abs(calNext.href) : null;
+    const searchLink = feed.links.find((l3) => [l3.rel].flat().includes("search"));
+    if (searchLink && !calSearchTemplate) {
+      try {
+        if (/opensearchdescription/.test(searchLink.type || "")) {
+          const os = getOpenSearch(parseXML2(await calFetch(abs(searchLink.href))));
+          calSearchTemplate = (q2) => abs(os.search(/* @__PURE__ */ new Map([[null, /* @__PURE__ */ new Map([["searchTerms", q2]])]])));
+        } else if (searchLink.href.includes("{searchTerms}")) calSearchTemplate = (q2) => abs(searchLink.href.replace("{searchTerms}", encodeURIComponent(q2)));
+      } catch {
+      }
+    }
+    const items = [
+      ...feed.navigation || [],
+      ...feed.publications || [],
+      ...feed.groups.flatMap((g3) => [...g3.navigation || [], ...g3.publications || []])
+    ];
+    const books = await allBooks();
+    const have = new Map(books.filter((b3) => b3.calibreKey).map((b3) => [b3.calibreKey, b3]));
+    list.insertAdjacentHTML("beforeend", items.map((it2) => {
+      if (!it2.metadata) return `<li class="cal-nav"><button data-cal-nav="${esc(abs(it2.href))}" data-title="${esc(it2.title || "")}">
+                <strong>${esc(it2.title || "Untitled")}</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>`;
+      const acq = bestAcquisition(it2);
+      if (!acq) return "";
+      const key = new URL(abs(acq.href)).pathname;
+      const mine = have.get(key);
+      const authors = it2.metadata.author.map((a3) => a3.name).filter(Boolean).join(", ");
+      const img = it2.images?.find((i3) => REL.THUMBNAIL.includes([i3.rel].flat()[0])) || it2.images?.[0];
+      return `<li class="cal-pub" data-key="${esc(key)}" data-href="${esc(abs(acq.href))}" data-ext="${esc(acq.ext)}" data-title="${esc(it2.metadata.title)}" data-author="${esc(authors)}">
+                <div class="cover" style="--h:${hue(it2.metadata.title)}">${img ? `<img data-src="${esc(abs(img.href))}" alt="">` : ""}<span class="gen"><b>${esc(it2.metadata.title)}</b><i>${esc(authors)}</i></span><span class="fmt">${esc(acq.ext.toUpperCase())}</span></div>
+                <div class="meta"><strong>${esc(it2.metadata.title)}</strong><span>${esc(authors || "Unknown author")}</span></div>
+                <div class="cal-actions">${mine ? `<button data-cal-open="${esc(mine.id)}" class="primary">Open</button><small>In your library</small>` : `<button data-cal-get="read" class="primary">Read</button><button data-cal-get="add">Add</button>`}</div>
+            </li>`;
+    }).join(""));
+    status.textContent = !list.children.length ? "Nothing here." : "";
+    $2("#cal-more").hidden = !calNext;
+    $2("#cal-search-form").hidden = !calSearchTemplate && !calReady();
+    calLoadCovers();
+  } catch (err) {
+    console.error(err);
+    status.textContent = err.message;
+    $2("#cal-more").hidden = true;
+  }
+}
+async function calLoadCovers() {
+  const imgs = [...document.querySelectorAll("#cal-items img[data-src]")];
+  const run = async (img) => {
+    const src = img.dataset.src;
+    img.removeAttribute("data-src");
+    try {
+      const blob = await (await calFetch(src, "blob")).blob();
+      img.src = URL.createObjectURL(blob);
+      img.onload = () => img.parentElement.classList.add("has-img");
+    } catch {
+    }
+  };
+  for (let i3 = 0; i3 < imgs.length; i3 += 4) await Promise.all(imgs.slice(i3, i3 + 4).map(run));
+}
+function renderCalTrail() {
+  $2("#cal-trail").innerHTML = calTrail.map((c3, i3) => i3 === calTrail.length - 1 ? `<span aria-current="page">${esc(c3.title)}</span>` : `<button data-cal-crumb="${i3}">${esc(c3.title)}</button><span aria-hidden="true">\u203A</span>`).join("");
+}
+document.addEventListener("click", async (e3) => {
+  const t3 = e3.target;
+  if (t3.closest("[data-calibre]")) return openCalibre(calRoot(), "Library", true);
+  if ($2("#calibre").hidden) return;
+  const nav = t3.closest("[data-cal-nav]");
+  if (nav) return openCalibre(nav.dataset.calNav, nav.dataset.title || "Section");
+  const crumb = t3.closest("[data-cal-crumb]");
+  if (crumb) {
+    calTrail = calTrail.slice(0, +crumb.dataset.calCrumb + 1);
+    return calLoad(calTrail.at(-1).url);
+  }
+  const openId = t3.closest("[data-cal-open]")?.dataset.calOpen;
+  if (openId) {
+    const b3 = (await allBooks()).find((x3) => x3.id === openId);
+    if (b3) return openRecord(b3);
+  }
+  const get = t3.closest("[data-cal-get]");
+  if (get) {
+    const li = get.closest(".cal-pub");
+    get.disabled = true;
+    busy(`Downloading \u201C${li.dataset.title}\u201D\u2026`);
+    try {
+      const res = await calFetch(li.dataset.href, "blob");
+      const blob = await res.blob();
+      const cd = res.headers.get("content-disposition") || "";
+      const fromHeader = decodeURIComponent(cd.match(/filename\*=UTF-8''([^;]+)/i)?.[1] || cd.match(/filename="?([^";]+)"?/i)?.[1] || "");
+      const safe = li.dataset.title.replace(/[^\p{L}\p{N} ._-]+/gu, "").trim().slice(0, 80) || "book";
+      const name = fromHeader && /\.\w+$/.test(fromHeader) ? fromHeader : `${safe}.${li.dataset.ext}`;
+      const file = new File([blob], name, { type: blob.type, lastModified: 1 });
+      busy(false);
+      const extra = { calibreKey: li.dataset.key };
+      if (get.dataset.calGet === "read") return openFile(file, extra);
+      await addFiles([file], { open: false, extra });
+      calLoad(calTrail.at(-1).url);
+    } catch (err) {
+      busy(false);
+      get.disabled = false;
+      toast(err.message, true);
+    }
+  }
+});
+$2("#cal-more").addEventListener("click", () => calNext && calLoad(calNext, true));
+$2("#cal-search-form").addEventListener("submit", (e3) => {
+  e3.preventDefault();
+  const q2 = $2("#cal-q").value.trim();
+  if (!q2) return;
+  const url = calSearchTemplate ? calSearchTemplate(q2) : `${calRoot()}/search/${encodeURIComponent(q2)}`;
+  calTrail = [calTrail[0] || { title: "Library", url: calRoot() }, { title: `\u201C${q2}\u201D`, url }];
+  calLoad(url);
+});
+$2("#cal-back").addEventListener("click", () => {
+  if (history.length > 1 && location.hash === "#calibre") history.back();
+  else {
+    history.replaceState(null, "", location.pathname + location.search);
+    showLibFromHash();
+  }
+});
+renderCalibreSettings();
+renderCalibreEntry();
 var toastTimer;
 function toast(msg, isError) {
   const t3 = $2("#toast");
@@ -9209,6 +9824,7 @@ try {
 applySettings();
 migrateStorage().catch(console.error).finally(renderLibrary);
 if (location.hash === "#library") showView("libview");
+if (location.hash === "#calibre") showLibFromHash();
 </script>
 </body>
 </html>
