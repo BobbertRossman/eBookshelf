@@ -1,0 +1,73 @@
+EBOOKSHELF: PUT IT ON YOUR IPHONE
+=================================
+
+eBookshelf is a web app. You host this folder at your own free web address once,
+then add it to your iPhone's home screen. After that it opens full screen
+with its own icon and works with no internet connSTEP 1. PUT IT ON GITHUB PAGES (free)
+
+  1. On github.com, create a new repository named eBookshelf:
+     Public, no template, no README, no .gitignore, no license,
+     hash algorithm SHA-1.
+  2. From inside this folder, run (replace YOUR-NAME with your username):
+
+       git init -b main
+       git add .
+       git commit -m "eBookshelf reader"
+       git remote add origin https://github.com/YOUR-NAME/eBookshelf.git
+       git push -u origin main
+
+     Or in GitHub Desktop: File > Add local repository > choose this
+     folder > create a repository > Publish (untick "Keep this code private").
+     Don't use the website's upload button: it takes 100 files at a time.
+  3. In the repository, go to Settings > Pages. Set Source to
+     "Deploy from a branch", Branch to main, folder / (root), and Save.
+  4. After a minute or two your address appears there:
+       https://YOUR-NAME.github.io/eBookshelf/
+     (The capital B matters.)
+
+  Keep the hidden .nojekyll file in this folder: it tells GitHub to serve
+  the files as they are.
+
+
+o work.
+
+
+STEP 2. ADD IT TO YOUR IPHONE
+
+  1. Open your address in Safari (it has to be Safari).
+  2. Tap the Share button, then "Add to Home Screen", then Add.
+  3. Open eBookshelf from the new home-screen icon once while you're online.
+     That first launch saves everything it needs for offline use.
+
+
+STEP 3. ADD BOOKS
+
+  Tap "Open a book" and pick a file from the Files app: iCloud Drive,
+  On My iPhone, Downloads, Dropbox or Google Drive if you have them set up.
+  To get books onto your phone, save them to iCloud Drive from your
+  computer, or AirDrop them and choose "Save to Files".
+
+  Books you open are kept inside eBookshelf with your reading position, so you
+  can delete the original file afterwards if you like.
+
+
+GOOD TO KNOW
+
+  - Your shelf lives on this iPhone only. It doesn't sync with your computer
+    or with the claude.ai version.
+  - Use eBookshelf from the home-screen icon, not a Safari tab. iOS can clear
+    data for websites you haven't visited in a few weeks; home-screen apps
+    are much less likely to be cleared. Keep your book files in iCloud Drive
+    as a backup anyway.
+  - Very large PDFs or comics (hundreds of MB) may be too big for iOS to
+    store. eBookshelf will still open them and remember your place, but you'll
+    need to pick the file again next time.
+  - DRM-protected store books can't be opened; DRM-free ones work.
+
+
+UPDATING
+
+  If you get a new version of this folder, copy its files over the old ones,
+  then commit and push (or Commit > Push in GitHub Desktop). The app on your
+  phone updates the next time you open it while online. You may need to
+  close and reopen it.
